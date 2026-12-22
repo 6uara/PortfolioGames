@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/net/main.gd" id="main"]
+[ext_resource type="Script" path="res://scripts/net/session.gd" id="session"]
+[ext_resource type="Script" path="res://scripts/net/render_clock.gd" id="clock"]
+[ext_resource type="Script" path="res://scripts/debug/net_metrics.gd" id="metrics"]
+[ext_resource type="PackedScene" path="res://scenes/arena_net.tscn" id="arena"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="hud"]
+[ext_resource type="PackedScene" path="res://scenes/start_screen.tscn" id="screen"]
+[ext_resource type="PackedScene" path="res://scenes/debug_panel.tscn" id="panel"]
+
+[node name="Main" type="Node"]
+script = ExtResource("main")
+
+[node name="RenderClock" type="Node" parent="."]
+process_priority = -100
+script = ExtResource("clock")
+
+[node name="Arena" parent="." instance=ExtResource("arena")]
+
+[node name="Players" type="Node" parent="."]
+
+[node name="Session" type="Node" parent="." node_paths=PackedStringArray("arena", "players")]
+script = ExtResource("session")
+arena = NodePath("../Arena")
+players = NodePath("../Players")
+
+[node name="NetMetrics" type="Node" parent="." node_paths=PackedStringArray("session")]
+script = ExtResource("metrics")
+session = NodePath("../Session")
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Hud" parent="UI" node_paths=PackedStringArray("session") instance=ExtResource("hud")]
+session = NodePath("../../Session")
+
+[node name="DebugPanel" parent="UI" node_paths=PackedStringArray("session", "metrics") instance=ExtResource("panel")]
+session = NodePath("../../Session")
+metrics = NodePath("../../NetMetrics")
+
+[node name="Room" type="PanelContainer" parent="UI"]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 16.0
+grow_horizontal = 2
+
+[node name="Row" type="HBoxContainer" parent="UI/Room"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="UI/Room/Row"]
+layout_mode = 2
+
+[node name="Invite" type="Button" parent="UI/Room/Row"]
+layout_mode = 2
+text = "Invitar amigo"
+
+[node name="Copy" type="Button" parent="UI/Room/Row"]
+layout_mode = 2
+text = "Copiar ID"
+
+[node name="StartScreen" parent="UI" instance=ExtResource("screen")]

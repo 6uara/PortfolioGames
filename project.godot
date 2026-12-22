@@ -145,6 +145,8 @@ debug_nudge={
 
 [netfox]
 
+logging/netfox_log_level=4
+logging/log_level=4
 general/clear_settings=false
 time/tickrate=60
 time/sync_to_physics=true

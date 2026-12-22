@@ -61,30 +61,37 @@ func test_status_resim_is_identical() -> void:
 func _check_resim(input_for: Callable, restart: int = RESTART, ticks: int = TICKS) -> void:
 	var start_tick: int = bench.tick
 	var frames: Array[InputFrame] = []
-	var saved: Dictionary[String, Variant] = {}
+	var saved: PackedFloat32Array = []
 	for i: int in ticks:
 		if i == restart:
 			saved = bench.save_state()
 		var frame: InputFrame = input_for.call(i)
 		frames.append(frame)
 		_simulate_copy(frame, start_tick + i)
-	var expected: Dictionary[String, Variant] = bench.save_state()
+	var expected: PackedFloat32Array = bench.save_state()
 
 	bench.load_state(saved)
 	for i: int in range(restart, ticks):
 		_simulate_copy(frames[i], start_tick + i)
-	var actual: Dictionary[String, Variant] = bench.save_state()
+	var actual: PackedFloat32Array = bench.save_state()
 
 	bench.tick = start_tick + ticks
-	var drift: float = (expected[":transform"] as Transform3D).origin.distance_to(
-		(actual[":transform"] as Transform3D).origin)
+	var drift: float = Vector3(expected[0], expected[1], expected[2]).distance_to(
+		Vector3(actual[0], actual[1], actual[2]))
 	assert_lt(drift, 0.001, "Diferencia de posición: %f m (vuelve al %d)" % [drift, restart])
-	for path: String in expected:
-		if expected[path] != actual[path]:
-			fail_test("%s cambió: %s != %s" % [path, expected[path], actual[path]])
+	assert_eq(actual, expected, "Todo el estado, bit a bit (vuelve al %d)" % restart)
+
+
+func test_state_roundtrip_is_exact() -> void:
+	bench.steps(20, InputFrame.CROUCH | InputFrame.FIRE, FORWARD)
+	var state: PackedFloat32Array = bench.save_state()
+	assert_eq(state.size(), PlayerState.SIZE)
+	bench.steps(30, InputFrame.JUMP | InputFrame.DASH, Vector2.RIGHT)
+	bench.load_state(state)
+	assert_eq(bench.save_state(), state)
 
 
 ## simulate() puede vaciar la entrada (aturdido): se le pasa siempre una copia.
 func _simulate_copy(source: InputFrame, tick: int) -> void:
 	var copy: InputFrame = bench.frame(source.buttons, source.move, source.yaw, source.pitch)
-	bench.player.simulate(copy, SimBench.DELTA, tick, false)
+	bench.simulate(copy, tick)

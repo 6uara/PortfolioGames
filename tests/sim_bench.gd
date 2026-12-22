@@ -47,8 +47,14 @@ func frame(buttons: int = 0, move: Vector2 = Vector2.ZERO, yaw: float = 0.0,
 
 func step(buttons: int = 0, move: Vector2 = Vector2.ZERO, yaw: float = 0.0,
 		pitch: float = 0.0) -> void:
-	player.simulate(frame(buttons, move, yaw, pitch), DELTA, tick, false)
+	simulate(frame(buttons, move, yaw, pitch), tick)
 	tick += 1
+
+
+## Igual que netfox: el estado se guarda y se restaura antes de cada tick.
+func simulate(input_frame: InputFrame, at_tick: int) -> void:
+	player.packed_state = player.packed_state
+	player.simulate(input_frame, DELTA, at_tick, false)
 
 
 func steps(count: int, buttons: int = 0, move: Vector2 = Vector2.ZERO) -> void:
@@ -56,28 +62,15 @@ func steps(count: int, buttons: int = 0, move: Vector2 = Vector2.ZERO) -> void:
 		step(buttons, move)
 
 
-## El estado es exactamente la lista que registra netfox: si falta una variable en
-## esa lista, el test de re-simulación lo descubre.
-func save_state() -> Dictionary[String, Variant]:
-	var result: Dictionary[String, Variant] = {}
-	for path: String in player.synchronizer.state_properties:
-		result[path] = _node_of(path).get_indexed(_property_of(path))
-	return result
+## Exactamente lo que registra netfox: si falta una variable, el test de
+## re-simulación termina en otro lado.
+func save_state() -> PackedFloat32Array:
+	return player.packed_state
 
 
-func load_state(state: Dictionary[String, Variant]) -> void:
-	for path: String in state:
-		_node_of(path).set_indexed(_property_of(path), state[path])
+func load_state(state: PackedFloat32Array) -> void:
+	player.packed_state = state
 
 
 func horizontal_speed() -> float:
 	return Vector2(player.velocity.x, player.velocity.z).length()
-
-
-func _node_of(path: String) -> Node:
-	var node_path: String = path.get_slice(":", 0)
-	return player if node_path.is_empty() else player.get_node(node_path)
-
-
-func _property_of(path: String) -> NodePath:
-	return NodePath(path.get_slice(":", 1))
