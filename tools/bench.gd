@@ -5,7 +5,10 @@ extends SceneTree
 ##   godot --headless --path . -s tools/bench.gd -- --tests=aim_rifle_target --seconds=20 --rtt=60
 ## Opciones: --tests, --runs, --seconds, --rtt, --loss, --jitter, --jobs, --out, --append
 
-const _FIRST_PORT: int = 7800
+const _FIRST_PORT: int = 20000
+## Dos bancos a la vez no pueden compartir puertos: se mezclarían las corridas.
+const _PORTS_PER_BENCH: int = 100
+const _BENCH_SLOTS: int = 400
 const _START_GAP_MS: int = 700
 
 
@@ -27,7 +30,7 @@ var _settings: Dictionary[String, String] = {
 }
 var _pending: Array[Job] = []
 var _active: Array[Job] = []
-var _next_port: int = _FIRST_PORT
+var _next_port: int = _FIRST_PORT + (OS.get_process_id() % _BENCH_SLOTS) * _PORTS_PER_BENCH
 var _failed: bool = false
 
 

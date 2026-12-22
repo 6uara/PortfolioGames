@@ -37,6 +37,7 @@ var shots_seen: int = 0
 var shots_confirmed: int = 0
 var grapples: int = 0
 var real_ping_ms: float = -1.0
+var mobility := MobilityCheck.new()
 
 var _predictions: Dictionary[int, Prediction] = {}
 var _corrections: Array[Array] = []
@@ -68,6 +69,9 @@ func start_recording() -> void:
 	_shots.clear()
 	_server_ticks.clear()
 	_pending_shots.clear()
+	mobility = MobilityCheck.new()
+	for player: NetPlayer in session.all_players():
+		mobility.add(player.peer_id, player.spawn_transform.origin)
 	_record_start_msec = Time.get_ticks_msec()
 	# Vacía los contadores acumulados durante la conexión.
 	if session.transport != null:
@@ -182,6 +186,9 @@ func _after_tick_loop() -> void:
 		_server_ticks.append([NetworkTime.tick, "%.3f" % last_sim_ms, _resim_ticks,
 			session.all_players().size()])
 	_resim_ticks = 0
+	if recording:
+		for player: NetPlayer in session.all_players():
+			mobility.observe(player.peer_id, player.position)
 	for tick: int in _pending_shots.keys():
 		if tick < NetworkTime.tick - _SHOT_TIMEOUT_TICKS:
 			_shots.append(_pending_shots[tick].row)
@@ -209,6 +216,7 @@ func _write_run_json(path: String, is_host: bool) -> void:
 		"role": "host" if is_host else "guest",
 		"seconds": recorded_seconds_at_save(),
 		"grapples": grapples,
+		"players": mobility.to_array(),
 		"real_ping_ms": real_ping_ms,
 		"total_ping_ms": NetworkTime.remote_rtt * 1000.0,
 		"transport_ping_ms": session.transport.ping_ms() if session.transport != null else -1.0,

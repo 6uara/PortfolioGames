@@ -28,6 +28,9 @@ class Run:
 	var total_ping_ms: float = -1.0
 	var guest_sent_kbps: float = 0.0
 	var host_sent_kbps: float = 0.0
+	## Qué PC vio a alguien trabado, y por qué. Ver MobilityCheck.
+	var stuck: PackedStringArray = []
+	var views: int = 0
 
 
 	func confirmed_percent() -> float:
@@ -49,12 +52,25 @@ static func read_run(dir: String) -> Run:
 		var info: Dictionary = _read_json(path.path_join("run.json"))
 		if info.is_empty():
 			continue
+		if info.has("players"):
+			run.views += 1
+			var expected: int = maxi(int(_number(info["options"]["max_players"])), 2)
+			if info["role"] == "guest":
+				expected = _host_max_players(dir, expected)
+			for problem: String in MobilityCheck.problems(info["players"], expected):
+				run.stuck.append("%s: %s" % [role, problem])
 		if info["role"] == "host":
 			_read_host(run, path)
 			run.host_sent_kbps = _number(info.get("bytes_sent_per_s")) / 1024.0
 		else:
 			_read_guest(run, path, info)
 	return run
+
+
+## El invitado no sabe cuántos se esperan: lo dice el anfitrión.
+static func _host_max_players(dir: String, fallback: int) -> int:
+	var host: Dictionary = _read_json(dir.path_join("host/run.json"))
+	return int(_number(host["options"]["max_players"])) if host.has("options") else fallback
 
 
 static func _read_guest(run: Run, path: String, info: Dictionary) -> void:
@@ -138,7 +154,17 @@ static func _report_test(test: String, runs: Array[Run]) -> PackedStringArray:
 	var rows: PackedStringArray = []
 	var ping: float = percentile(_collect(runs, func(run: Run) -> float: return run.total_ping_ms), 0.5)
 	var prefix: String = "| %s | %d | %.0f ms " % [test, runs.size(), ping]
-	if test.begins_with("aim"):
+	if test == "free_move":
+		var stuck: PackedStringArray = []
+		var views: int = 0
+		for run: Run in runs:
+			stuck.append_array(run.stuck)
+			views += run.views
+		var complete: bool = views == runs.size() * BenchPlan.players_for(test)
+		rows.append(prefix + "| Jugadores trabados, visto desde cada PC | %d | %s | %s |" % [
+			stuck.size(), "; ".join(stuck) if not stuck.is_empty() else "ninguno",
+			PASS if stuck.is_empty() and complete else FAIL])
+	elif test.begins_with("aim"):
 		var hits: Array[float] = _collect(runs, func(run: Run) -> float: return run.confirmed_percent())
 		if hits.is_empty():
 			rows.append(prefix + "| Impactos confirmados | sin datos | | |")

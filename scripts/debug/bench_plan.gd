@@ -14,11 +14,14 @@ const TESTS: Dictionary[String, Array] = {
 	"grapple_debuff0": [["--bot=grapple", "--debuff=both", "--debuff-delay=0"], ["--bot=grapple"]],
 	"grapple_debuff8": [["--bot=grapple", "--debuff=both", "--debuff-delay=8"], ["--bot=grapple"]],
 	"meter": [["--inject-error-at=5"], []],
+	"free_move": [["--bot=ground"], ["--bot=ground"]],
 	"load8": [["--bot=grapple"], ["--bot=grapple"]],
 }
 
 
 static func players_for(test: String) -> int:
+	if test == "free_move":
+		return 4
 	return 8 if test.begins_with("load") else 2
 
 

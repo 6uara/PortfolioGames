@@ -51,7 +51,7 @@ func _status_text() -> String:
 	if _player.status.is_slowed(NetworkTime.tick):
 		return "LENTO"
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		return "Clic para jugar"
+		return "Hacé clic para moverte"
 	return ""
 
 
