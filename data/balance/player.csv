@@ -1,0 +1,6 @@
+param,value,unit,note
+health,125,hp,
+head_radius,0.22,m,Esfera
+body_radius,0.4,m,Capsula
+respawn_time,1.0,s,Solo en esta prueba
+body_height,1.8,m,Capsula; spec 3

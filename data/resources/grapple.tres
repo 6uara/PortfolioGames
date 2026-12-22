@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="GrappleConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/grapple_config.gd" id="1_k12ba"]
+
+[resource]
+script = ExtResource("1_k12ba")
+max_range = 28.0
+pull_speed = 22.0
+pull_acceleration = 40.0
+cooldown = 8.0
+arrive_distance = 2.5
+release_up_boost = 2.0
+min_flight_time = 0.15

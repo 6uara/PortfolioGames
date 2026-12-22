@@ -1,0 +1,30 @@
+param,value,unit,note
+base_move_speed,7.5,m/s,Mayhem
+acceleration,60,m/s2,Mayhem
+friction,45,m/s2,Mayhem
+jump_velocity,8.0,m/s,Mayhem: apex 1.33 m
+gravity,24,m/s2,Mayhem
+air_control,18,m/s2,Mayhem
+fall_gravity_scale,1.7,x,Mayhem
+jump_cut_multiplier,0.45,x,Mayhem
+coyote_time,0.10,s,Mayhem
+jump_buffer_time,0.12,s,Mayhem
+slide_boost,2.5,m/s,Mayhem
+slide_friction,3.0,m/s2,Mayhem
+slide_min_speed,3.0,m/s,Mayhem
+slide_turn_rate,1.2,rad/s,Mayhem lo tiene hardcodeado
+slope_accel_scale,1.35,x,Mayhem
+slide_head_drop,0.55,m,Mayhem
+head_rest_height,1.6,m,Mayhem
+head_height_time,0.12,s,Mayhem usa un tween; aca se simula
+dash_speed,16,m/s,Mayhem
+dash_duration,0.16,s,Mayhem
+dash_charges_max,2,cargas,Mayhem tiene 3
+dash_cooldown,6,s,Mayhem tiene 5
+dash_exit_speed_fraction,0.75,x,Mayhem
+mantle_reach,1.0,m,Mayhem
+mantle_chest_height,0.9,m,Mayhem lo tiene hardcodeado
+mantle_clear_height,1.9,m,Mayhem
+mantle_boost,6.5,m/s,Mayhem
+mantle_max_rise_speed,2.0,m/s,Mayhem lo tiene hardcodeado
+dash_wall_stop_dot,0.7,x,SUPUESTO: que tan de frente hay que chocar para cortar el dash (1 = perpendicular)

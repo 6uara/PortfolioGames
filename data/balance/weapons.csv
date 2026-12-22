@@ -1,0 +1,9 @@
+param,rifle,heavy_pistol,unit,note
+damage,18,60,hp,
+headshot_multiplier,2.0,2.1,x,Pistola: 126 a la cabeza
+fire_rate,9,2.2,disparos/s,
+automatic,1,0,0/1,
+magazine_size,30,7,balas,
+reload_time,2.1,2.2,s,
+max_distance,100,100,m,Hitscan; sin caida por distancia en esta prueba
+spread_degrees,0,0,grados,Cero a proposito: mide la red y no el azar

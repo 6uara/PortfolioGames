@@ -1,0 +1,14 @@
+param,value,unit,note
+tickrate,60,ticks/s,El movimiento esta afinado a 60
+remote_interp_ticks,3,ticks,Colchon para mostrar al rival; 50 ms
+max_rewind_ms,250,ms,Tope de compensacion de lag
+debuff_delay_ticks,8,ticks,Variante: 0
+correction_event_m,0.25,m,Umbral que cuenta como correccion visible
+correction_clear_m,0.10,m,Por debajo termina el evento
+target_rtt_ms,100,ms,Ida y vuelta total: ping real mas demora artificial
+bench_jitter_ms,5,ms,Solo en el banco local; Steam no trae esta opcion
+sim_loss_percent,1,%,Por sentido
+state_history_ticks,64,ticks,Spec 8
+near_debuff_window_s,0.3,s,Spec 12
+render_clock_gain,0.1,x,SUPUESTO: fraccion del error que corrige por frame el reloj del rival
+final_state_delay_ticks,30,ticks,SUPUESTO: antiguedad a la que un tick del anfitrion ya no cambia

@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="StatusConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/status_config.gd" id="1_a5byd"]
+
+[resource]
+script = ExtResource("1_a5byd")
+duration_s = 0.8
+speed_multiplier = 1.0
+blocks_actions = true

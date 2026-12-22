@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="StatusConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/status_config.gd" id="1_ndfcv"]
+
+[resource]
+script = ExtResource("1_ndfcv")
+duration_s = 2.0
+speed_multiplier = 0.6
+excess_brake_mps2 = 20.0

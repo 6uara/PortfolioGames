@@ -1,0 +1,8 @@
+param,value,unit,note
+max_range,28,m,Mayhem
+pull_speed,22,m/s,Mayhem
+pull_acceleration,40,m/s2,Mayhem
+cooldown,8,s,Mayhem tiene 5
+arrive_distance,2.5,m,Mayhem
+release_up_boost,2.0,m/s,Mayhem
+min_flight_time,0.15,s,Mayhem lo mide con reloj real; aca con ticks

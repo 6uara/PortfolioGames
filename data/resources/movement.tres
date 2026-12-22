@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="MovementConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/movement_config.gd" id="1_u7egb"]
+
+[resource]
+script = ExtResource("1_u7egb")
+base_move_speed = 7.5
+acceleration = 60.0
+friction = 45.0
+jump_velocity = 8.0
+gravity = 24.0
+air_control = 18.0
+fall_gravity_scale = 1.7
+jump_cut_multiplier = 0.45
+coyote_time = 0.1
+jump_buffer_time = 0.12
+slide_boost = 2.5
+slide_friction = 3.0
+slide_min_speed = 3.0
+slide_turn_rate = 1.2
+slope_accel_scale = 1.35
+slide_head_drop = 0.55
+head_rest_height = 1.6
+head_height_time = 0.12
+dash_speed = 16.0
+dash_duration = 0.16
+dash_charges_max = 2
+dash_cooldown = 6.0
+dash_exit_speed_fraction = 0.75
+mantle_reach = 1.0
+mantle_chest_height = 0.9
+mantle_clear_height = 1.9
+mantle_boost = 6.5
+mantle_max_rise_speed = 2.0
+dash_wall_stop_dot = 0.7

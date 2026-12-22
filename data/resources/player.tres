@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PlayerConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/player_config.gd" id="1_le3jr"]
+
+[resource]
+script = ExtResource("1_le3jr")
+health = 125.0
+head_radius = 0.22
+body_radius = 0.4
+respawn_time = 1.0
+body_height = 1.8

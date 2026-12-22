@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="NetworkConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/network_config.gd" id="1_tfyyd"]
+
+[resource]
+script = ExtResource("1_tfyyd")
+tickrate = 60
+remote_interp_ticks = 3
+max_rewind_ms = 250.0
+debuff_delay_ticks = 8
+correction_event_m = 0.25
+correction_clear_m = 0.1
+target_rtt_ms = 100.0
+bench_jitter_ms = 5.0
+sim_loss_percent = 1.0
+state_history_ticks = 64
+near_debuff_window_s = 0.3
+render_clock_gain = 0.1
+final_state_delay_ticks = 30
