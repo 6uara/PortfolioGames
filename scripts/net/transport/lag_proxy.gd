@@ -36,7 +36,7 @@ var _target_port: int = 0
 
 
 func start(options: LaunchOptions) -> Error:
-	_one_way_ms = options.rtt_ms * 0.5
+	_one_way_ms = maxf(options.rtt_ms - Balance.NETWORK.bench_base_rtt_ms, 0.0) * 0.5
 	_jitter_ms = options.jitter_ms
 	_loss = options.loss_percent / 100.0
 	_rng.seed = options.random_seed

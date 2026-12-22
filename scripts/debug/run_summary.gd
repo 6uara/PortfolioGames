@@ -85,10 +85,15 @@ static func _read_guest(run: Run, path: String, info: Dictionary) -> void:
 static func _read_host(run: Run, path: String) -> void:
 	var times: Array[float] = []
 	var resim: float = 0.0
-	for row: Dictionary in BalanceImporter.read_csv(path.path_join("server_ticks.csv")):
+	var rows: Array[Dictionary] = BalanceImporter.read_csv(path.path_join("server_ticks.csv"))
+	for row: Dictionary in rows:
+		run.players = maxi(run.players, str(row["players"]).to_int())
+	for row: Dictionary in rows:
+		# Al final los invitados ya se fueron: esos ticks son baratos y no cuentan.
+		if str(row["players"]).to_int() < run.players:
+			continue
 		times.append(str(row["sim_ms"]).to_float())
 		resim += str(row["resim_ticks"]).to_float()
-		run.players = maxi(run.players, str(row["players"]).to_int())
 	if times.is_empty():
 		return
 	run.resim_mean = resim / times.size()

@@ -10,6 +10,7 @@ extends Resource
 @export var correction_event_m: float = 0.0  ## m
 @export var correction_clear_m: float = 0.0  ## m
 @export var target_rtt_ms: float = 0.0  ## ms
+@export var bench_base_rtt_ms: float = 0.0  ## ms
 @export var bench_jitter_ms: float = 0.0  ## ms
 @export var sim_loss_percent: float = 0.0  ## %
 @export var state_history_ticks: int = 0  ## ticks

@@ -11,6 +11,7 @@ debuff_delay_ticks = 8
 correction_event_m = 0.25
 correction_clear_m = 0.1
 target_rtt_ms = 100.0
+bench_base_rtt_ms = 20.0
 bench_jitter_ms = 5.0
 sim_loss_percent = 1.0
 state_history_ticks = 64

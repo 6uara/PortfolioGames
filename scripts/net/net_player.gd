@@ -8,6 +8,8 @@ extends CharacterBody3D
 signal ticked(tick: int)
 signal shot_fired(tick: int, result: ShotResolver.Result, frame: InputFrame, origin: Vector3)
 
+static var by_peer: Dictionary[int, NetPlayer] = {}
+
 ## Única propiedad que registra netfox. Ver PlayerState.
 var packed_state: PackedFloat32Array:
 	get:
@@ -63,6 +65,15 @@ func setup(p_peer_id: int, p_spawn: Transform3D, weapon_id: int) -> void:
 	weapon_node.equip(weapon_id)
 	var target_node: HitTarget = get_node("HitTarget")
 	target_node.owner_id = peer_id
+
+
+func _enter_tree() -> void:
+	by_peer[peer_id] = self
+
+
+func _exit_tree() -> void:
+	if by_peer.get(peer_id) == self:
+		by_peer.erase(peer_id)
 
 
 func _ready() -> void:

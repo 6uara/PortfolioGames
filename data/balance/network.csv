@@ -7,6 +7,7 @@ correction_event_m,0.25,m,Umbral que cuenta como correccion visible
 correction_clear_m,0.10,m,Por debajo termina el evento
 target_rtt_ms,100,ms,Ida y vuelta total: ping real mas demora artificial
 bench_jitter_ms,5,ms,Solo en el banco local; Steam no trae esta opcion
+bench_base_rtt_ms,20,ms,Ping medido en el banco con demora 0; el proxy lo descuenta para llegar al objetivo
 sim_loss_percent,1,%,Por sentido
 state_history_ticks,64,ticks,Spec 8
 near_debuff_window_s,0.3,s,Spec 12
