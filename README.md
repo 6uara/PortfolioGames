@@ -11,7 +11,7 @@ El resultado medido hasta ahora está en [`docs/INFORME.md`](docs/INFORME.md).
 | Godot | 4.8-stable, sin .NET |
 | netfox, netfox.internals, netfox.extras | 1.49.12, en `addons/` |
 | GUT | 9.7.1, en `addons/` |
-| GodotSteam | 4.24 o más nueva. **Hay que instalarla** (abajo) |
+| GodotSteam (GDExtension) | 4.24, en `addons/`. Solo Windows, Linux y macOS de 64 bits |
 
 ## Probarlo en una sola PC
 
@@ -56,15 +56,12 @@ Las pruebas de `medir` están en `scripts/debug/bench_plan.gd`.
 
 Steam no permite dos sesiones en la misma máquina: hacen falta dos PCs y dos cuentas que sean amigas.
 
-**Instalar GodotSteam, una vez, en la PC que exporta**
-
-@STEAM@
+GodotSteam ya viene en `addons/`. Para actualizarla, bajá la versión GDExtension de la [Godot Asset Store](https://store.godotengine.org/asset/godotsteam/godotsteam-gdextension/) y reemplazá la carpeta.
 
 **En las dos PCs**
 
 1. Steam abierto y con la sesión iniciada.
 2. El mismo build: exportá con `pyq exportar` y copiá **toda** la carpeta `builds/windows`. Si las versiones o los CSV difieren, la partida rechaza al invitado y dice por qué.
-3. Junto al ejecutable, un archivo `steam_appid.txt` que diga `480`.
 
 **Anfitrión:** elegí Steam, **Crear partida** y después **Invitar amigo** o **Copiar ID**.
 

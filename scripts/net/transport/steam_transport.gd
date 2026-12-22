@@ -63,15 +63,17 @@ func apply_lag(rtt_ms: float, loss_percent: float) -> bool:
 
 
 func ping_ms() -> float:
-	return float(_connection_status().get("ping", -1))
+	return -1.0 if _is_host else float(_connection_status(1).get("ping", -1))
 
 
 func traffic() -> Dictionary[String, Variant]:
-	var status: Dictionary = _connection_status()
-	return {
-		"bytes_sent_per_s": status.get("out_bytes_per_second", status.get("bytes_out_per_second")),
-		"bytes_received_per_s": status.get("in_bytes_per_second", status.get("bytes_in_per_second")),
-	}
+	var sent: float = 0.0
+	var received: float = 0.0
+	for peer_id: int in multiplayer.get_peers():
+		var status: Dictionary = _connection_status(peer_id)
+		sent += float(status.get("bytes_out_per_second", 0.0))
+		received += float(status.get("bytes_in_per_second", 0.0))
+	return {"bytes_sent_per_s": sent, "bytes_received_per_s": received}
 
 
 func open_invite() -> void:
@@ -172,11 +174,22 @@ func _finish(error: Error) -> bool:
 	return true
 
 
-func _connection_status() -> Dictionary:
-	if _peer == null or _is_host or not _peer.has_method("get_peer"):
+func _connection_status(peer_id: int) -> Dictionary:
+	if _steam == null or _peer == null:
 		return {}
-	var connection: Object = _peer.call("get_peer", 1)
-	if connection == null or not connection.has_method("get_connection_handle"):
+	var connection: Object = _peer.call("get_peer", peer_id)
+	if connection == null:
 		return {}
-	return _steam.call("getConnectionRealTimeStatus", connection.call("get_connection_handle"), 0) \
-		.get("connection_status", {})
+	return find_status(_steam.call(
+		"getConnectionRealTimeStatus", connection.call("get_connection_handle"), 0, true))
+
+
+## SUPUESTO: según la versión de GodotSteam, los datos vienen sueltos o adentro de otro
+## diccionario. Sin Steam abierto no se pudo confirmar cuál usa la 4.24: sirven los dos.
+static func find_status(response: Dictionary) -> Dictionary:
+	if response.has("ping"):
+		return response
+	for value: Variant in response.values():
+		if value is Dictionary and (value as Dictionary).has("ping"):
+			return value
+	return {}

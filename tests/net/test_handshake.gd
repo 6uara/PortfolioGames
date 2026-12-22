@@ -30,3 +30,23 @@ func test_launch_options() -> void:
 func test_launch_options_reject_typos() -> void:
 	for bad: String in ["--rrt=100", "--transport=lan", "--weapon=bow", "--bot=x", "--debuff=x"]:
 		assert_eq(LaunchOptions.parse([bad]).errors.size(), 1, bad)
+
+
+func test_steam_status_both_shapes() -> void:
+	assert_eq(SteamTransport.find_status({"ping": 40})["ping"], 40)
+	assert_eq(SteamTransport.find_status({"response": 1, "real_time": {"ping": 41}})["ping"], 41)
+	assert_eq(SteamTransport.find_status({}), {})
+
+
+## Si cambia la versión de GodotSteam y desaparece algo que usamos, se ve acá.
+func test_godotsteam_api() -> void:
+	assert_true(SteamTransport.is_available(), "Falta addons/godotsteam")
+	for method: String in ["steamInitEx", "run_callbacks", "createLobby", "joinLobby", "leaveLobby",
+			"getLobbyOwner", "getRelayNetworkStatus", "initRelayNetworkAccess",
+			"setGlobalConfigValueInt32", "setGlobalConfigValueFloat",
+			"getConnectionRealTimeStatus", "activateGameOverlayInviteDialog"]:
+		assert_true(ClassDB.class_has_method("Steam", method), method)
+	for method: String in ["create_host", "create_client", "get_peer", "set_no_nagle"]:
+		assert_true(ClassDB.class_has_method("SteamMultiplayerPeer", method), method)
+	assert_eq(ClassDB.class_get_integer_constant("Steam", "NETWORKING_CONFIG_FAKE_PACKET_LAG_SEND"),
+		SteamTransport._CONFIG_LAG_SEND)
