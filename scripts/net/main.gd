@@ -9,6 +9,8 @@ const _HOST_EXTRA_S: float = 4.0
 const _HEADLESS_FPS: int = 240
 ## Una corrida automática que no arranca (falta alguien) no puede quedar colgada.
 const _START_TIMEOUT_S: float = 30.0
+## Por Steam alguien tiene que pasar el ID de la sala a mano.
+const _STEAM_START_TIMEOUT_S: float = 600.0
 
 var _options: LaunchOptions
 var _proxy: LagProxy
@@ -82,7 +84,9 @@ func _process(delta: float) -> void:
 		_room.visible = not _room.visible
 	if not _session.is_running or not _everyone_is_here():
 		_waited += delta
-		if _options.seconds > 0.0 and _waited > _START_TIMEOUT_S:
+		var timeout: float = _STEAM_START_TIMEOUT_S if _options.transport == "steam" \
+			else _START_TIMEOUT_S
+		if _options.seconds > 0.0 and _waited > timeout:
 			printerr("Nadie llegó a tiempo: se cancela la corrida")
 			get_tree().quit(1)
 		return
@@ -102,6 +106,10 @@ func _process(delta: float) -> void:
 
 func _start(options: LaunchOptions) -> void:
 	_options = options
+	# El invitado de Steam mide el ping antes de empezar: el anfitrión lo espera, para no
+	# cortarle el final de la corrida.
+	if options.transport == "steam" and options.seconds > 0.0:
+		_options.warmup = maxf(_options.warmup, _PING_SAMPLE_S * 2.0)
 	_elapsed = 0.0
 	_measuring = false
 	_injected = false

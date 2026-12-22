@@ -76,6 +76,8 @@ Anfitrión:  pan_y_queso_red.exe -- --transport=steam --host --bot=grapple --sec
 Invitado:   pan_y_queso_red.exe -- --transport=steam --lobby=ID --rtt=100 --loss=1 --bot=grapple --seconds=60 --out=runs/steam/grapple/01/guest1
 ```
 
+El anfitrión espera hasta 10 minutos a que entre el invitado. El ID de la sala cambia en cada corrida: se copia con **Copiar ID**.
+
 Después juntá las dos carpetas en `runs/steam` y corré `pyq resumen runs/steam`.
 
 ## Estructura
