@@ -62,16 +62,18 @@ func _write(path: String, text: String) -> void:
 
 func test_mobility_detects_the_player_stuck_at_origin() -> void:
 	var check := MobilityCheck.new()
-	check.add(1, Vector3(-24, 0, 9))
-	check.add(2, Vector3.ZERO)
-	check.add(3, Vector3(0, 0, 0.1))
+	check.add(1, Vector3(-24, 0, 9), true)
+	check.add(2, Vector3.ZERO, false)
+	check.add(3, Vector3(0, 0, 0.1), false)
 	for i: int in 20:
 		check.observe(1, Vector3(-24 + i, 0, 9))
 		check.observe(2, Vector3(0.01 * (i % 2), 0, 0))
 		check.observe(3, Vector3(i, 0, 0))
-	var text: String = "; ".join(MobilityCheck.problems(check.to_array(), 4))
+	var text: String = "; ".join(MobilityCheck.problems(check.to_array(), 4, 2))
 	assert_string_contains(text, "ve 3 jugadores de 4")
 	assert_string_contains(text, "2 apareció en el origen")
 	assert_string_contains(text, "3 apareció encima de otro")
 	assert_string_contains(text, "2 casi no se movió")
+	assert_string_contains(text, "maneja a 1, que es de otro")
+	assert_string_contains(text, "no maneja a su propio jugador")
 	assert_false(text.contains("1 casi"), "El que se movió no se acusa")

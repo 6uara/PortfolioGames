@@ -32,6 +32,8 @@ var _pending: Array[Job] = []
 var _active: Array[Job] = []
 var _next_port: int = _FIRST_PORT + (OS.get_process_id() % _BENCH_SLOTS) * _PORTS_PER_BENCH
 var _failed: bool = false
+## Una corrida cortada o alguien trabado: el proceso termina con error, para CI.
+var _broken: bool = false
 
 
 func _init() -> void:
@@ -51,6 +53,9 @@ func _init() -> void:
 		root = "res://" + root
 	root = ProjectSettings.globalize_path(root)
 	_settings["out"] = root
+	# Sin esto el editor importa como traducción cada CSV de las corridas.
+	DirAccess.make_dir_recursive_absolute(root)
+	FileAccess.open(root.path_join(".gdignore"), FileAccess.WRITE)
 	for test: String in _settings["tests"].split(",", false):
 		if not BenchPlan.TESTS.has(test):
 			_abort("No existe la prueba '%s'. Hay: %s" % [test, ", ".join(BenchPlan.TESTS.keys())])
@@ -80,7 +85,7 @@ func _process(_delta: float) -> bool:
 			_close(job, expired)
 	if _active.is_empty() and _pending.is_empty():
 		print("\n", RunSummary.report(_settings["out"]))
-		quit()
+		quit(1 if _broken else 0)
 		return true
 	OS.delay_msec(100)
 	return false
@@ -111,6 +116,8 @@ func _close(job: Job, expired: bool) -> void:
 			OS.kill(pid)
 	_active.erase(job)
 	var run: RunSummary.Run = RunSummary.read_run(job.out_dir)
+	_broken = _broken or expired or not run.stuck.is_empty() \
+		or run.views < BenchPlan.players_for(job.test)
 	print("%s #%d: %s" % [job.test, job.run, "SE CORTÓ POR TIEMPO" if expired else
 		"correcciones/min %.1f (debuff %.1f, error máx %.2f m) | impactos %d/%d | anfitrión p95 %.2f ms, %.1f re-sim | ping %.0f ms | anfitrión %.0f kB/s" % [
 		run.corrections_per_min, run.near_debuff_per_min, run.max_error_m, run.confirmed, run.seen,

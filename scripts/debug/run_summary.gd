@@ -52,12 +52,13 @@ static func read_run(dir: String) -> Run:
 		var info: Dictionary = _read_json(path.path_join("run.json"))
 		if info.is_empty():
 			continue
-		if info.has("players"):
+		if info.has("peer"):
 			run.views += 1
 			var expected: int = maxi(int(_number(info["options"]["max_players"])), 2)
 			if info["role"] == "guest":
 				expected = _host_max_players(dir, expected)
-			for problem: String in MobilityCheck.problems(info["players"], expected):
+			for problem: String in MobilityCheck.problems(info["players"], expected,
+					int(_number(info["peer"]))):
 				run.stuck.append("%s: %s" % [role, problem])
 		if info["role"] == "host":
 			_read_host(run, path)

@@ -1,0 +1,10 @@
+#!/usr/bin/env sh
+# Lanzador de tareas del proyecto. `./pyq` sin argumentos muestra la ayuda.
+# Busca Godot en $GODOT, y si no en el PATH.
+cd "$(dirname "$0")" || exit 1
+GODOT="${GODOT:-$(command -v godot4 || command -v godot)}"
+if [ -z "$GODOT" ]; then
+	echo "No encuentro Godot 4.8. Probá: GODOT=/ruta/a/godot ./pyq" >&2
+	exit 1
+fi
+exec "$GODOT" --headless --no-header --path . -s tools/pyq.gd -- "$@"

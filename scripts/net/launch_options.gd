@@ -66,6 +66,8 @@ static func parse(args: PackedStringArray) -> LaunchOptions:
 			"debuff-every": options.debuff_every = value.to_float()
 			"debuff-delay": options.debuff_delay = value.to_int()
 			"inject-error-at": options.inject_error_at = value.to_float()
+			# La lee tests/e2e/keyboard_player.gd.
+			"shots": pass
 			_: options.errors.append("Argumento desconocido: %s" % arg)
 	options._validate()
 	return options

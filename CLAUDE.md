@@ -11,6 +11,7 @@ Prueba técnica de un shooter 4v4 con movimiento de alta velocidad. Responde **u
 | `docs/01_SPEC_RED.md` | Fuente de verdad técnica |
 | `docs/02_PLAN_HITOS.md` | Hitos N0 a N6, tareas y criterio final |
 | `docs/03_PROMPTS.md` | Un prompt por hito |
+| `docs/04_SERVIDOR_Y_CLIENTE.md` | Qué decide el servidor y qué el cliente |
 | `data/balance/*.csv` | Todos los números |
 | `docs/referencia/` | Contexto de diseño. Si contradice a la spec, manda la spec |
 
@@ -21,7 +22,7 @@ Prueba técnica de un shooter 4v4 con movimiento de alta velocidad. Responde **u
 - **netfox**, netfox.internals y netfox.extras, versión fija y commiteada en `addons/`.
 - **GodotSteam** (GDExtension) 4.24 o más nueva, con `SteamMultiplayerPeer`. App ID de prueba: 480.
 - **Dos transportes, una sola simulación:** Steam es la prueba que vale. ENet local es el banco para tests y bots en una sola PC, porque Steam no permite dos sesiones en la misma máquina.
-- Tests con GUT: `godot --headless -s addons/gut/gut_cmdln.gd -gdir=res://tests -gexit`.
+- Tests con GUT: `./pyq tests`. Tareas del proyecto: `./pyq` (consola) o el panel "Pan y Queso" del editor.
 - Mayhem clonado aparte, **solo lectura**.
 
 ## Reglas de red (romper una es un bug)
@@ -33,7 +34,8 @@ Prueba técnica de un shooter 4v4 con movimiento de alta velocidad. Responde **u
 5. **Los apretones se derivan** comparando los botones de este tick con los del anterior, nunca con `is_action_just_pressed`.
 6. Nada de arrays, diccionarios ni Resources compartidos como estado: solo tipos por valor.
 7. Solo `scripts/net/transport/` conoce Steam o ENet. El resto usa la API de multiplayer de Godot.
-8. `move_and_slide()` siempre va entre multiplicar y dividir por `NetworkTime.physics_factor`.
+8. Al tocar la conexión, la aparición o la entrada, correr `./pyq movilidad`: ningún jugador puede quedar trabado ni manejado por otra PC.
+9. `move_and_slide()` siempre va entre multiplicar y dividir por `NetworkTime.physics_factor`.
 
 ## Reglas de código
 
@@ -58,7 +60,7 @@ Prueba técnica de un shooter 4v4 con movimiento de alta velocidad. Responde **u
 - No avances de hito sin que el usuario confirme que lo probó.
 - Informá los números medidos aunque sean malos. **Nunca cambies un umbral para que pase.**
 - Si algo es ambiguo o imposible, preguntá. Si suponés, marcalo con `# SUPUESTO:`.
-- No agregues addons fuera de netfox, GodotSteam y GUT sin preguntar.
+- Se pueden sumar addons que mejoren el producto o el desarrollo (Guara, 22/12/2026). Versión fija, commiteados y anotados en el README.
 - No podés probar Steam vos solo: dejá los pasos exactos para que el usuario lo haga en dos PCs, y no des por bueno un resultado que no viste.
 
 ## Fuera de alcance

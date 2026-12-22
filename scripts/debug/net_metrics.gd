@@ -26,6 +26,7 @@ const SHOTS_HEADER: Array[String] = [
 const SERVER_HEADER: Array[String] = ["tick", "sim_ms", "resim_ticks", "players"]
 const _KEEP_PREDICTIONS: int = 600
 const _SHOT_TIMEOUT_TICKS: int = 120
+const _IN_FLIGHT_TICKS: int = 30
 
 @export var session: Session
 
@@ -71,7 +72,7 @@ func start_recording() -> void:
 	_pending_shots.clear()
 	mobility = MobilityCheck.new()
 	for player: NetPlayer in session.all_players():
-		mobility.add(player.peer_id, player.spawn_transform.origin)
+		mobility.add(player.peer_id, player.spawn_transform.origin, player.input.source != null)
 	_record_start_msec = Time.get_ticks_msec()
 	# Vacía los contadores acumulados durante la conexión.
 	if session.transport != null:
@@ -85,7 +86,9 @@ func recorded_seconds() -> float:
 func save(dir: String) -> void:
 	recording = false
 	for tick: int in _pending_shots:
-		_shots.append(_pending_shots[tick].row)
+		# La respuesta de los últimos disparos todavía estaba en viaje: no es una falla.
+		if NetworkTime.tick - tick > _IN_FLIGHT_TICKS:
+			_shots.append(_pending_shots[tick].row)
 	_pending_shots.clear()
 	DirAccess.make_dir_recursive_absolute(dir)
 	var is_host: bool = session.options.host
@@ -216,6 +219,7 @@ func _write_run_json(path: String, is_host: bool) -> void:
 		"role": "host" if is_host else "guest",
 		"seconds": recorded_seconds_at_save(),
 		"grapples": grapples,
+		"peer": multiplayer.get_unique_id(),
 		"players": mobility.to_array(),
 		"real_ping_ms": real_ping_ms,
 		"total_ping_ms": NetworkTime.remote_rtt * 1000.0,
