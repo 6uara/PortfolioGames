@@ -41,13 +41,24 @@ func test_damage_survives_a_rewind_before_the_shot() -> void:
 	var tick: int = bench.tick
 	victim.events_tick = tick - 1
 	var old: PackedFloat32Array = victim.packed_state
-	victim.target.hit.emit(tick + 5, 20.0)
+	victim.target.hit.emit(tick + 5, 20.0, 1)
 	for pass_index: int in 3:
 		victim.packed_state = old
 		for i: int in 10:
 			victim.simulate(InputFrame.new(), SimBench.DELTA, tick + i, false)
 			var expected: float = Balance.PLAYER.health - (20.0 if i >= 6 else 0.0)
 			assert_eq(victim.health, expected, "Tick +%d, pasada %d" % [i, pass_index])
+
+
+func test_allies_are_transparent_to_shots() -> void:
+	var ally: NetPlayer = _add_victim(Vector3(0, 0.05, -6))
+	var view_tick: float = bench.tick
+	for case: Array in [[0, false], [1, true]]:
+		ally.target.team = 0
+		var result: ShotResolver.Result = ShotResolver.resolve(bench.get_world_3d(),
+			Vector3(0, 1.0, 0), Vector3.FORWARD, Balance.RIFLE, view_tick,
+			[ally.target] as Array[HitTarget], 1, case[0])
+		assert_eq(result.is_hit(), case[1], "Tirador del equipo %d" % case[0])
 
 
 var _last_damage: float = 0.0
@@ -57,7 +68,7 @@ func _add_victim(at: Vector3) -> NetPlayer:
 	var victim: NetPlayer = SimBench.PLAYER_SCENE.instantiate()
 	victim.setup(2, Transform3D(Basis.IDENTITY, at), Balance.WEAPON_RIFLE)
 	bench.add_child(victim)
-	victim.target.hit.connect(func(tick: int, damage: float) -> void:
+	victim.target.hit.connect(func(tick: int, damage: float, _shooter: int) -> void:
 		_hits.append(tick)
 		_last_damage = damage)
 	for i: int in range(bench.tick - 20, bench.tick + 5):

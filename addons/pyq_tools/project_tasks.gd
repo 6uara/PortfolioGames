@@ -42,10 +42,12 @@ static func import_balance() -> PackedStringArray:
 
 ## Anfitrión, proxy de lag y `guests` invitados, cada uno en su ventana. Con `bots`, los
 ## invitados se mueven solos y se puede jugar de a uno.
-static func local_game(guests: int, rtt_ms: float, loss_percent: float, bots: bool) -> Array[Launch]:
+static func local_game(guests: int, rtt_ms: float, loss_percent: float, bots: bool,
+		match_mode: bool = false) -> Array[Launch]:
 	var result: Array[Launch] = []
 	result.append(Launch.new("anfitrion", _window(0) + PackedStringArray(["--",
-		"--transport=enet", "--host", "--port=%d" % GAME_PORT, "--max-players=%d" % (guests + 1)])))
+		"--transport=enet", "--host", "--port=%d" % GAME_PORT, "--mode=" + ("match" if match_mode else "net"),
+		"--max-players=%d" % (guests + 1)])))
 	result.append(Launch.new("proxy", project_args() + PackedStringArray(["--headless", "--",
 		"--proxy", "--listen=%d" % PROXY_PORT, "--target=127.0.0.1:%d" % GAME_PORT,
 		"--rtt=%s" % rtt_ms, "--loss=%s" % loss_percent, "--jitter=5"])))
@@ -53,7 +55,7 @@ static func local_game(guests: int, rtt_ms: float, loss_percent: float, bots: bo
 		var args: PackedStringArray = _window(i + 1)
 		args.append_array(["--", "--connect=127.0.0.1:%d" % PROXY_PORT, "--seed=%d" % (i + 2)])
 		if bots:
-			args.append("--bot=ground")
+			args.append("--bot=" + ("fight" if match_mode else "ground"))
 		result.append(Launch.new("invitado%d" % (i + 1), args))
 	return result
 

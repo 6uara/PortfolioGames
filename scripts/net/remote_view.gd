@@ -6,10 +6,13 @@ extends Node3D
 const _FLASH_SECONDS: float = 0.05
 const _BODY_COLORS: Array[Color] = [Color(0.35, 0.65, 1.0), Color(1.0, 0.45, 0.35)]
 
+const _REVEALED_COLOR: Color = Color(1.0, 0.25, 0.15, 0.55)
+
 var _history: StateHistory
 var _is_own: bool = false
 var _shown_shots: int = -1
 var _flash_left: float = 0.0
+var _material := StandardMaterial3D.new()
 
 @onready var _body: MeshInstance3D = $Body
 @onready var _head: Node3D = $Head
@@ -25,9 +28,24 @@ func setup(history: StateHistory, is_own: bool, color_index: int) -> void:
 	($Head/Mesh as MeshInstance3D).visible = not is_own
 	_flash.visible = false
 	_rope.visible = false
-	var material := StandardMaterial3D.new()
-	material.albedo_color = _BODY_COLORS[color_index % _BODY_COLORS.size()]
-	_body.material_override = material
+	_material.albedo_color = _BODY_COLORS[color_index % _BODY_COLORS.size()]
+	_body.material_override = _material
+
+
+## En partida: azul compañero, rojo rival. `revealed` lo muestra a través de las paredes.
+func set_relation(ally: bool, revealed: bool) -> void:
+	_material.albedo_color = _BODY_COLORS[0 if ally else 1]
+	if revealed == (_body.material_overlay != null):
+		return
+	var silhouette: StandardMaterial3D = null
+	if revealed:
+		silhouette = StandardMaterial3D.new()
+		silhouette.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		silhouette.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		silhouette.no_depth_test = true
+		silhouette.albedo_color = _REVEALED_COLOR
+	_body.material_overlay = silhouette
+	($Head/Mesh as MeshInstance3D).material_overlay = silhouette
 
 
 func _process(delta: float) -> void:

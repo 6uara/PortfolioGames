@@ -5,6 +5,7 @@ extends Control
 
 signal start_requested(options: LaunchOptions)
 
+@onready var _mode: OptionButton = %Mode
 @onready var _weapon: OptionButton = %Weapon
 @onready var _transport: OptionButton = %Transport
 @onready var _address: LineEdit = %Address
@@ -48,6 +49,9 @@ func _on_join() -> void:
 func _base_options() -> LaunchOptions:
 	var options := LaunchOptions.new()
 	options.transport = "steam" if _transport.selected == 0 else "enet"
+	options.mode = LaunchOptions.MODE_MATCH if _mode.selected == 0 else LaunchOptions.MODE_NET
+	options.max_players = LaunchOptions.MATCH_PLAYERS if options.is_match() \
+		else LaunchOptions.NET_PLAYERS
 	options.weapon = Balance.WEAPON_NAMES[_weapon.selected]
 	return options
 

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="MatchConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/match_config.gd" id="1_u5ngi"]
+
+[resource]
+script = ExtResource("1_u5ngi")
+rounds_to_win = 5
+prep_time = 8.0
+round_end_time = 4.0
+match_end_time = 10.0
+closing_enabled = true
+reveal_time = 45.0
+closing_time = 60.0
+closing_end_time = 80.0
+closing_start_radius = 20.0
+closing_end_radius = 6.0
+closing_damage = 8.0
+attrition_time = 90.0
+original_reveal_time = 60.0
+original_attrition_time = 75.0
+attrition_damage = 5.0
+attrition_pause = 3.0
+kill_refund_enabled = true
+vaquita_announce_time = 15.0
+vaquita_time = 20.0
+vaquita_health = 100.0
+vaquita_heal = 100.0
+vaquita_heal_cap = 50.0
+event_lead_ticks = 30

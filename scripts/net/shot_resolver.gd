@@ -27,7 +27,8 @@ static func clamp_view_tick(view_tick: float, shot_tick: int) -> float:
 
 
 static func resolve(world: World3D, origin: Vector3, direction: Vector3, weapon: WeaponConfig,
-		view_tick: float, targets: Array[HitTarget], shooter_id: int) -> Result:
+		view_tick: float, targets: Array[HitTarget], shooter_id: int,
+		shooter_team: int = HitTarget.NO_TEAM) -> Result:
 	var result := Result.new()
 	var limit: float = weapon.max_distance
 	var query := PhysicsRayQueryParameters3D.create(
@@ -38,9 +39,10 @@ static func resolve(world: World3D, origin: Vector3, direction: Vector3, weapon:
 
 	var best_alignment: float = -1.0
 	for target: HitTarget in targets:
-		if target.owner_id == shooter_id:
+		# SUPUESTO: no hay fuego amigo y las balas atraviesan al compañero.
+		if target.owner_id == shooter_id or target.is_ally_of(shooter_team):
 			continue
-		var pose: PoseSample = target.history.sample_at(view_tick)
+		var pose: PoseSample = target.pose_at(view_tick)
 		if pose == null or not pose.alive:
 			continue
 		var alignment: float = origin.direction_to(pose.body_center()).dot(direction)

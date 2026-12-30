@@ -2,10 +2,17 @@ class_name LaunchOptions
 extends RefCounted
 ## Argumentos de consola que van después de `--` (spec §1).
 
+const MODE_NET: String = "net"
+const MODE_MATCH: String = "match"
+const MATCH_PLAYERS: int = 4
+const NET_PLAYERS: int = 2
+
 var transport: String = "steam"
 var host: bool = false
 var lobby_id: int = 0
 var connect_address: String = ""
+## "net" = prueba de red (Puerta A), "match" = partida 2v2. Manda el del anfitrión.
+var mode: String = MODE_NET
 var port: int = 7777
 var proxy: bool = false
 var listen_port: int = 7778
@@ -21,7 +28,7 @@ var random_seed: int = 1
 var seconds: float = 0.0
 var warmup: float = 3.0
 var out_dir: String = ""
-var max_players: int = 2
+var max_players: int = NET_PLAYERS
 ## Debuffs automáticos para medir N5: "", "slow", "stun" o "both".
 var debuff: String = ""
 var debuff_every: float = 3.0
@@ -47,6 +54,10 @@ static func parse(args: PackedStringArray) -> LaunchOptions:
 			"connect":
 				options.connect_address = value
 				options.transport = "enet"
+			"mode":
+				options.mode = value
+				if options.is_match():
+					options.max_players = MATCH_PLAYERS
 			"port": options.port = value.to_int()
 			"proxy": options.proxy = true
 			"listen": options.listen_port = value.to_int()
@@ -77,6 +88,10 @@ func wants_game() -> bool:
 	return host or lobby_id != 0 or not connect_address.is_empty()
 
 
+func is_match() -> bool:
+	return mode == MODE_MATCH
+
+
 func debuff_delay_ticks() -> int:
 	return debuff_delay if debuff_delay >= 0 else Balance.NETWORK.debuff_delay_ticks
 
@@ -92,6 +107,8 @@ func to_dictionary() -> Dictionary[String, Variant]:
 func _validate() -> void:
 	if transport not in ["steam", "enet"]:
 		errors.append("--transport tiene que ser steam o enet")
+	if mode not in [MODE_NET, MODE_MATCH]:
+		errors.append("--mode tiene que ser net o match")
 	if weapon not in Balance.WEAPON_NAMES:
 		errors.append("--weapon tiene que ser uno de %s" % [Balance.WEAPON_NAMES])
 	if not bot.is_empty() and bot not in BotInput.KINDS:

@@ -1,6 +1,6 @@
 param,rifle,heavy_pistol,unit,note
-damage,18,60,hp,
-headshot_multiplier,2.0,2.1,x,Pistola: 126 a la cabeza
+damage,18,50,hp,Pistola: propuesta 7.1; antes 60
+headshot_multiplier,2.0,2.5,x,Pistola: 125 a la cabeza
 fire_rate,9,2.2,disparos/s,
 automatic,1,0,0/1,
 magazine_size,30,7,balas,

@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_pyinu")
-damage = 60.0
-headshot_multiplier = 2.1
+damage = 50.0
+headshot_multiplier = 2.5
 fire_rate = 2.2
 magazine_size = 7
 reload_time = 2.2

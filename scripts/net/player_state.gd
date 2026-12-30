@@ -12,7 +12,7 @@ extends RefCounted
 ## siguiente, va en las dos funciones de abajo y en el mismo orden.
 ## Los enteros entran exactos en un float de 32 bits hasta 16 millones (77 horas).
 
-const SIZE: int = 41
+const SIZE: int = 43
 
 
 static func encode(player: NetPlayer) -> PackedFloat32Array:
@@ -38,6 +38,7 @@ static func encode(player: NetPlayer) -> PackedFloat32Array:
 		weapon.weapon_id, weapon.fire_cooldown_left, weapon.reload_left, weapon.ammo,
 		weapon.shot_count,
 		status.slow_start_tick, status.slow_end_tick, status.stun_start_tick, status.stun_end_tick,
+		player.round_id, player.attrition_pause_end,
 	])
 
 
@@ -86,3 +87,6 @@ static func decode(player: NetPlayer, data: PackedFloat32Array) -> void:
 	status.slow_end_tick = int(data[38])
 	status.stun_start_tick = int(data[39])
 	status.stun_end_tick = int(data[40])
+
+	player.round_id = int(data[41])
+	player.attrition_pause_end = int(data[42])

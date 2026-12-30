@@ -12,14 +12,21 @@ signal shot_confirmed(tick: int, zone: StringName, damage: float)
 ## Solo en modo prueba: posiciones finales de este jugador según el servidor.
 signal truth_received(first_tick: int, present: PackedByteArray, positions: PackedVector3Array)
 
+const _ARENAS: Dictionary[String, String] = {
+	LaunchOptions.MODE_NET: "res://scenes/arena_net.tscn",
+	LaunchOptions.MODE_MATCH: "res://scenes/arena_match.tscn",
+}
+const TEAMS: int = 2
 const _PLAYER_SCENE: PackedScene = preload("res://scenes/net_player.tscn")
 ## Cuánto espera el servidor para que el rechazo llegue antes de cortar.
 const _REJECT_GRACE_S: float = 1.0
 const _TRUTH_BATCH: int = 10
 
-@export var arena: Arena
 @export var players: Node
+@export var director: MatchDirector
 
+## Se carga recién cuando se sabe el modo: al crear la partida o al recibir la lista.
+var arena: Arena
 var options := LaunchOptions.new()
 var transport: NetTransport
 var is_running: bool = false
@@ -55,6 +62,7 @@ func start(p_options: LaunchOptions) -> void:
 	transport.failed.connect(stop)
 	transport.status_changed.connect(status_changed.emit)
 	if options.host:
+		_load_arena(options.mode)
 		transport.host(options)
 	else:
 		transport.join(options)
@@ -176,15 +184,18 @@ func _add_to_roster(peer_id: int, weapon_id: int) -> void:
 
 
 func _share_roster() -> void:
-	_sync_players(_roster)
+	_sync_players(_roster, options.mode)
 	for peer_id: int in _roster:
 		if peer_id != 1:
-			_sync_players.rpc_id(peer_id, _roster)
+			_sync_players.rpc_id(peer_id, _roster, options.mode)
 
 
 ## Cada PC arma la misma lista de jugadores: agrega los que faltan y saca los que no están.
 @rpc("authority", "reliable")
-func _sync_players(roster: Dictionary[int, PackedInt32Array]) -> void:
+func _sync_players(roster: Dictionary[int, PackedInt32Array], mode: String) -> void:
+	# El invitado juega lo que eligió el anfitrión.
+	options.mode = mode
+	_load_arena(mode)
 	for player: NetPlayer in all_players():
 		if not roster.has(player.peer_id):
 			player_removed.emit(player)
@@ -194,10 +205,25 @@ func _sync_players(roster: Dictionary[int, PackedInt32Array]) -> void:
 			continue
 		var player: NetPlayer = _PLAYER_SCENE.instantiate()
 		player.setup(peer_id, arena.spawn_transform(roster[peer_id][0]), roster[peer_id][1])
+		if options.is_match():
+			player.join_match(roster[peer_id][0] % TEAMS, director.schedule)
 		players.add_child(player)
 		if multiplayer.is_server():
 			player.shot_fired.connect(_on_server_shot.bind(player))
 		player_added.emit(player)
+
+
+func _load_arena(mode: String) -> void:
+	var path: String = _ARENAS.get(mode, _ARENAS[LaunchOptions.MODE_NET])
+	if arena != null:
+		if arena.scene_file_path == path:
+			return
+		get_parent().remove_child(arena)
+		arena.queue_free()
+	arena = (load(path) as PackedScene).instantiate()
+	# Mismo nombre en todas las PCs: los nodos en red se encuentran por su ruta.
+	arena.name = "Arena"
+	get_parent().add_child(arena)
 
 
 func _on_peer_disconnected(peer_id: int) -> void:

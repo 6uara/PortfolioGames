@@ -24,6 +24,11 @@ func _init(start_yaw: float) -> void:
 	_yaw = start_yaw
 
 
+func face(yaw: float) -> void:
+	_yaw = yaw
+	_pitch = 0.0
+
+
 func handle_mouse(event: InputEventMouseMotion) -> void:
 	_yaw = wrapf(_yaw - event.relative.x * MOUSE_SENSITIVITY, -PI, PI)
 	_pitch = clampf(_pitch - event.relative.y * MOUSE_SENSITIVITY, -MAX_PITCH, MAX_PITCH)

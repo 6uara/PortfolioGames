@@ -18,6 +18,7 @@ func build_all() -> Dictionary[String, Resource]:
 	result[OUT_DIR + "grapple.tres"] = _from_param_column("grapple.csv", "value", GrappleConfig.new())
 	result[OUT_DIR + "player.tres"] = _from_param_column("player.csv", "value", PlayerConfig.new())
 	result[OUT_DIR + "network.tres"] = _from_param_column("network.csv", "value", NetworkConfig.new())
+	result[OUT_DIR + "match.tres"] = _from_param_column("match.csv", "value", MatchConfig.new())
 	for weapon: String in ["rifle", "heavy_pistol"]:
 		result[OUT_DIR + "weapon_%s.tres" % weapon] = \
 			_from_param_column("weapons.csv", weapon, WeaponConfig.new())

@@ -35,7 +35,17 @@ text = "Pan y Queso"
 [node name="Subtitle" type="Label" parent="Center/Column"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 0.76, 0.82, 1)
-text = "Prueba de red, dos jugadores"
+text = "Partida 2v2 y prueba de red"
+
+[node name="Mode" type="OptionButton" parent="Center/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+selected = 0
+item_count = 2
+popup/item_0/text = "Partida 2v2 (al entrar vale la del anfitrión)"
+popup/item_0/id = 0
+popup/item_1/text = "Prueba de red, dos jugadores"
+popup/item_1/id = 1
 
 [node name="Weapon" type="OptionButton" parent="Center/Column"]
 unique_name_in_owner = true

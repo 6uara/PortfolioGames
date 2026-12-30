@@ -55,7 +55,7 @@ func test_same_status_does_not_stack() -> void:
 
 func test_shots_to_kill() -> void:
 	for case: Array in [[Balance.RIFLE, 1.0, 7], [Balance.RIFLE, 2.0, 4],
-			[Balance.HEAVY_PISTOL, 1.0, 3], [Balance.HEAVY_PISTOL, 2.1, 1]]:
+			[Balance.HEAVY_PISTOL, 1.0, 3], [Balance.HEAVY_PISTOL, 2.5, 1]]:
 		var config: WeaponConfig = case[0]
 		assert_eq(ceili(Balance.PLAYER.health / (config.damage * case[1])), case[2])
 

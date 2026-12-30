@@ -7,6 +7,8 @@ extends CharacterBody3D
 ## tocan la simulación: métricas, sonido, trazadoras.
 signal ticked(tick: int)
 signal shot_fired(tick: int, result: ShotResolver.Result, frame: InputFrame, origin: Vector3)
+## Puede repetirse al re-simular: quien la use tiene que mirar `life`.
+signal died(killer_id: int)
 
 static var by_peer: Dictionary[int, NetPlayer] = {}
 
@@ -28,10 +30,17 @@ var life: int = 0
 var state_tick: int = -1
 ## Hasta qué tick se aplicaron los eventos de `events`.
 var events_tick: int = -1
+## Última ronda que empezó este jugador. Ver RoundSchedule.
+var round_id: int = -1
+## Hasta qué tick no recibe desgaste, por haberle pegado a un rival.
+var attrition_pause_end: int = -1
 
 var peer_id: int = 1
 var spawn_transform: Transform3D = Transform3D.IDENTITY
 var events := TickEvents.new()
+## Solo en partida. Sin `rounds` vale la prueba de red: reaparece solo.
+var team: int = HitTarget.NO_TEAM
+var rounds: RoundSchedule
 
 @onready var input: PlayerInput = $PlayerInput
 @onready var movement: MovementSim = $MovementSim
@@ -65,6 +74,13 @@ func setup(p_peer_id: int, p_spawn: Transform3D, weapon_id: int) -> void:
 	weapon_node.equip(weapon_id)
 	var target_node: HitTarget = get_node("HitTarget")
 	target_node.owner_id = peer_id
+
+
+## Antes de agregarlo al árbol, solo en modo partida.
+func join_match(p_team: int, p_rounds: RoundSchedule) -> void:
+	team = p_team
+	rounds = p_rounds
+	(get_node("HitTarget") as HitTarget).team = p_team
 
 
 func _enter_tree() -> void:
@@ -114,14 +130,24 @@ func _rollback_tick(delta: float, tick: int, is_fresh: bool) -> void:
 ## Un tick completo. No sabe nada de la red: por eso se prueba sin conectar nada.
 func simulate(frame: InputFrame, delta: float, tick: int, is_fresh: bool) -> void:
 	var raw_buttons: int = frame.buttons
+	var plan: RoundPlan = rounds.at(tick) if rounds != null else null
 	_apply_look(frame.yaw, frame.pitch)
-	_apply_events(tick)
+	if plan != null and plan.id != round_id:
+		_enter_round(plan, tick)
+	var killer_id: int = _apply_events(tick)
+	if is_alive() and plan != null:
+		_apply_environment(plan, delta, tick)
 	if is_alive() and health <= 0.0:
-		_die()
+		_die(killer_id)
+	if plan != null and plan.is_prep(tick):
+		frame.neutralize()
+		_follow_weapon_choice()
 	if is_alive():
 		_tick_alive(frame, delta, tick, is_fresh)
-	else:
+	elif plan == null:
 		_tick_dead(delta)
+	else:
+		velocity = Vector3.ZERO
 	movement.prev_buttons = raw_buttons
 	state_tick = tick + 1
 
@@ -135,6 +161,7 @@ func make_sample() -> PoseSample:
 	sample.head_height = movement.head_height
 	sample.life = life
 	sample.alive = is_alive()
+	sample.health = health
 	sample.grappling = grapple.is_grappling
 	sample.anchor = grapple.anchor
 	sample.shot_count = weapon.shot_count
@@ -171,20 +198,56 @@ func _tick_dead(delta: float) -> void:
 	dead_left -= delta
 	if dead_left > 0.0:
 		return
-	transform = spawn_transform
+	life += 1
+	_spawn()
+
+
+func _spawn() -> void:
+	position = spawn_transform.origin
+	velocity = Vector3.ZERO
 	health = Balance.PLAYER.health
 	dead_left = 0.0
-	life += 1
 	movement.reset_state()
 	grapple.reset_state()
 	status.reset_state()
-	weapon.equip(clampi(input.weapon_choice, 0, Balance.WEAPON_NAMES.size() - 1))
+	weapon.equip(_chosen_weapon())
 
 
-func _die() -> void:
+## Ronda nueva: todos aparecen enteros. El que llega con la pelea empezada la mira.
+func _enter_round(plan: RoundPlan, tick: int) -> void:
+	round_id = plan.id
+	attrition_pause_end = -1
+	if tick < plan.live_tick:
+		life += 2 if is_alive() else 1
+		_spawn()
+	elif is_alive():
+		_die(0)
+
+
+## En la preparación el cambio de arma es inmediato.
+func _follow_weapon_choice() -> void:
+	if weapon.weapon_id != _chosen_weapon():
+		weapon.equip(_chosen_weapon())
+
+
+func _chosen_weapon() -> int:
+	return clampi(input.weapon_choice, 0, Balance.WEAPON_NAMES.size() - 1)
+
+
+## Cierre y desgaste. El centro del mapa es el origen.
+func _apply_environment(plan: RoundPlan, delta: float, tick: int) -> void:
+	if not plan.is_live(tick):
+		return
+	var dps: float = MatchRules.environment_dps(plan.elapsed(tick),
+		Vector2(position.x, position.z).length(), tick < attrition_pause_end, Balance.MATCH)
+	health = maxf(health - dps * delta, 0.0)
+
+
+func _die(killer_id: int) -> void:
 	life += 1
 	dead_left = Balance.PLAYER.respawn_time
 	grapple.release(self, false)
+	died.emit(killer_id)
 
 
 func _apply_look(yaw: float, pitch: float) -> void:
@@ -193,18 +256,38 @@ func _apply_look(yaw: float, pitch: float) -> void:
 	look_pitch = pitch
 
 
-func _apply_events(tick: int) -> void:
+## Devuelve quién le bajó la vida a cero, o 0.
+func _apply_events(tick: int) -> int:
+	var killer_id: int = 0
 	for event: TickEvents.Entry in events.due(events_tick, tick):
 		match event.kind:
 			TickEvents.Kind.DAMAGE:
-				if is_alive():
+				if is_alive() and _is_vulnerable(event.tick) and health > 0.0:
 					health = maxf(health - event.value, 0.0)
+					if health <= 0.0:
+						killer_id = event.source
 			TickEvents.Kind.STATUS:
 				if is_alive():
 					status.apply(int(event.value), event.tick)
 			TickEvents.Kind.NUDGE:
 				position.x += event.value
+			TickEvents.Kind.HEAL:
+				if is_alive():
+					health = minf(health + event.value, Balance.PLAYER.health)
+			TickEvents.Kind.REFUND:
+				if is_alive():
+					movement.refund_dash()
+					grapple.cooldown_left = 0.0
+			TickEvents.Kind.PAUSE:
+				attrition_pause_end = maxi(attrition_pause_end, event.tick + int(event.value))
 	events_tick = tick
+	return killer_id
+
+
+## Un disparo en viaje no puede matar a alguien que ya está en la ronda siguiente.
+func _is_vulnerable(tick: int) -> bool:
+	var plan: RoundPlan = rounds.at(tick) if rounds != null else null
+	return plan == null or plan.is_live(tick)
 
 
 ## is_on_floor() es estado oculto de CharacterBody3D: al rebobinar queda viejo. Un
@@ -227,16 +310,16 @@ func _fire(frame: InputFrame, tick: int) -> void:
 	var direction: Vector3 = HitMath.look_direction(frame.yaw, frame.pitch)
 	var view_tick: float = ShotResolver.clamp_view_tick(frame.view_tick, tick)
 	var result: ShotResolver.Result = ShotResolver.resolve(get_world_3d(), origin, direction,
-		weapon.config(), view_tick, HitTarget.all(get_tree()), peer_id)
+		weapon.config(), view_tick, HitTarget.all(get_tree()), peer_id, team)
 	if multiplayer.is_server() and result.target != null:
-		result.target.hit.emit(tick, result.damage)
+		result.target.hit.emit(tick, result.damage, peer_id)
 	shot_fired.emit(tick, result, frame, origin)
 
 
 ## El daño entra en el tick siguiente al del disparo: la víctima pudo haberse
 ## simulado antes que el tirador en este mismo tick.
-func _on_hit(tick: int, damage: float) -> void:
-	events.add(tick + 1, TickEvents.Kind.DAMAGE, damage)
+func _on_hit(tick: int, damage: float, shooter_id: int) -> void:
+	events.add(tick + 1, TickEvents.Kind.DAMAGE, damage, shooter_id)
 
 
 ## En el invitado, el estado del rival llega por netfox y aparece al preparar el tick.

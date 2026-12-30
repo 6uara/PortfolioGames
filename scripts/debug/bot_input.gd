@@ -3,7 +3,7 @@ extends InputSource
 ## Reemplaza solo la lectura del teclado: usa el mismo PlayerInput y el mismo camino
 ## de red que una persona. El azar tiene semilla, así las corridas se repiten.
 
-const KINDS: Array[String] = ["ground", "grapple", "strafe", "aim"]
+const KINDS: Array[String] = ["ground", "grapple", "strafe", "aim", "fight"]
 
 ## Circuito por piso, rampas, plataformas y escalones de la arena.
 const _ROUTE: Array[Vector2] = [
@@ -15,7 +15,13 @@ const _WAYPOINT_RADIUS: float = 2.0
 const _TURN_SPEED: float = 9.0
 const _GRAPPLE_MIN_DISTANCE: float = 7.0
 
+## Error de puntería del bot que pelea: con mira perfecta las rondas duran un segundo.
+const _FIGHT_AIM_ERROR: float = deg_to_rad(3.0)
+
 var _player: NetPlayer
+var _route: Array[Vector2] = []
+var _rounds: RoundSchedule
+var _aim_error: Vector2 = Vector2.ZERO
 var _kind: String
 var _aim_at_rival: bool
 var _rng := RandomNumberGenerator.new()
@@ -32,14 +38,19 @@ var _grapple_hold: int = 0
 var _aim_settled: int = 0
 
 
-func _init(player: NetPlayer, kind: String, random_seed: int, aim_at_rival: bool) -> void:
+func _init(player: NetPlayer, kind: String, random_seed: int, aim_at_rival: bool,
+		route: PackedVector2Array = [], rounds: RoundSchedule = null) -> void:
 	_player = player
 	_kind = kind
-	_aim_at_rival = aim_at_rival
+	_aim_at_rival = aim_at_rival or kind == "fight"
+	_rounds = rounds
+	_route.assign(_ROUTE if route.is_empty() else Array(route))
 	_rng.seed = random_seed
 	_home = player.spawn_transform.origin
 	_yaw = player.spawn_transform.basis.get_euler().y
-	_waypoint = 0 if _home.x > 0.0 else _ROUTE.size() - 1
+	_waypoint = 0 if _home.x > 0.0 else _route.size() - 1
+	if not route.is_empty():
+		_waypoint = _rng.randi_range(0, _route.size() - 1)
 
 
 func gather(input: PlayerInput) -> void:
@@ -55,6 +66,8 @@ func gather(input: PlayerInput) -> void:
 			_strafe(input)
 		"aim":
 			_aim(input)
+		"fight":
+			_fight(input)
 	input.yaw = _yaw
 	input.pitch = _pitch
 
@@ -128,15 +141,44 @@ func _aim(input: PlayerInput) -> void:
 		input.buttons |= InputFrame.FIRE
 
 
+## Recorre el mapa y le dispara al rival que ve. Prueba las reglas de la partida de
+## punta a punta; no pretende jugar bien.
+func _fight(input: PlayerInput) -> void:
+	var plan: RoundPlan = _rounds.at(NetworkTime.tick) if _rounds != null else null
+	var pose: PoseSample = _visible_target()
+	if pose == null:
+		_pitch = 0.0
+		if plan != null and plan.elapsed(NetworkTime.tick) > MatchRules.reveal_time(Balance.MATCH):
+			_walk_to(input, Vector2.ZERO)
+			_unstick(input)
+		else:
+			_ground(input)
+		return
+	if _ticks % 20 == 0:
+		_aim_error = Vector2(_rng.randf_range(-1.0, 1.0), _rng.randf_range(-1.0, 1.0)) \
+			* _FIGHT_AIM_ERROR
+		_side = 1.0 if _rng.randf() < 0.5 else -1.0
+	_look_at(pose.body_center())
+	_yaw += _aim_error.x
+	_pitch += _aim_error.y
+	input.move = Vector2(_side, -0.5)
+	if _player.weapon.config().automatic or _ticks % 4 < 2:
+		input.buttons |= InputFrame.FIRE
+
+
 # --- Auxiliares ---
 
 func _follow_route(input: PlayerInput) -> void:
-	var goal: Vector2 = _ROUTE[_waypoint]
+	var goal: Vector2 = _route[_waypoint]
 	var here := Vector2(_player.position.x, _player.position.z)
 	if here.distance_to(goal) < _WAYPOINT_RADIUS:
-		_waypoint = (_waypoint + 1) % _ROUTE.size()
-		goal = _ROUTE[_waypoint]
-	var wanted: Vector2 = here.direction_to(goal)
+		_waypoint = (_waypoint + 1) % _route.size()
+		goal = _route[_waypoint]
+	_walk_to(input, goal)
+
+
+func _walk_to(input: PlayerInput, goal: Vector2) -> void:
+	var wanted: Vector2 = Vector2(_player.position.x, _player.position.z).direction_to(goal)
 	_yaw = rotate_toward(_yaw, atan2(-wanted.x, -wanted.y), _TURN_SPEED * NetworkTime.ticktime)
 	input.move = Vector2(0.0, -1.0)
 
@@ -152,7 +194,7 @@ func _unstick(input: PlayerInput) -> void:
 		input.buttons |= InputFrame.JUMP
 	if _stuck_ticks > 90:
 		_stuck_ticks = 0
-		_waypoint = (_waypoint + 1) % _ROUTE.size()
+		_waypoint = (_waypoint + 1) % _route.size()
 
 
 func _find_anchor() -> Vector3:
@@ -178,12 +220,19 @@ func _visible_target() -> PoseSample:
 	if RenderClock.current == null:
 		return null
 	for target: HitTarget in HitTarget.all(_player.get_tree()):
-		if target.owner_id == _player.peer_id or (target.owner_id != 0) != _aim_at_rival:
+		if target.owner_id == _player.peer_id or target.is_ally_of(_player.team) \
+				or (target.owner_id != 0) != _aim_at_rival:
 			continue
 		var pose: PoseSample = target.history.sample_at(RenderClock.current.render_tick)
-		if pose != null and pose.alive:
+		if pose != null and pose.alive and (_kind != "fight" or _sees(pose.body_center())):
 			return pose
 	return null
+
+
+func _sees(point: Vector3) -> bool:
+	var query := PhysicsRayQueryParameters3D.create(
+		_player.head_position(), point, Balance.LAYER_WORLD)
+	return _player.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 
 func _look_at(point: Vector3) -> void:

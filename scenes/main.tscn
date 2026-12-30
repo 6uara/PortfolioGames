@@ -4,10 +4,28 @@
 [ext_resource type="Script" path="res://scripts/net/session.gd" id="session"]
 [ext_resource type="Script" path="res://scripts/net/render_clock.gd" id="clock"]
 [ext_resource type="Script" path="res://scripts/debug/net_metrics.gd" id="metrics"]
-[ext_resource type="PackedScene" path="res://scenes/arena_net.tscn" id="arena"]
 [ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="hud"]
 [ext_resource type="PackedScene" path="res://scenes/start_screen.tscn" id="screen"]
 [ext_resource type="PackedScene" path="res://scenes/debug_panel.tscn" id="panel"]
+
+[ext_resource type="Script" path="res://scripts/match/match_director.gd" id="director"]
+[ext_resource type="Script" path="res://scripts/match/match_view.gd" id="view"]
+[ext_resource type="PackedScene" path="res://scenes/match_hud.tscn" id="match_hud"]
+
+[sub_resource type="StandardMaterial3D" id="zone_mat"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(1, 0.45, 0.2, 0.28)
+
+[sub_resource type="CylinderMesh" id="zone_mesh"]
+material = SubResource("zone_mat")
+top_radius = 1.0
+bottom_radius = 1.0
+height = 30.0
+radial_segments = 96
+cap_top = false
+cap_bottom = false
 
 [node name="Main" type="Node"]
 script = ExtResource("main")
@@ -16,14 +34,30 @@ script = ExtResource("main")
 process_priority = -100
 script = ExtResource("clock")
 
-[node name="Arena" parent="." instance=ExtResource("arena")]
-
 [node name="Players" type="Node" parent="."]
 
-[node name="Session" type="Node" parent="." node_paths=PackedStringArray("arena", "players")]
+[node name="Session" type="Node" parent="." node_paths=PackedStringArray("players", "director")]
 script = ExtResource("session")
-arena = NodePath("../Arena")
 players = NodePath("../Players")
+director = NodePath("../MatchDirector")
+
+[node name="MatchDirector" type="Node" parent="." node_paths=PackedStringArray("session")]
+script = ExtResource("director")
+session = NodePath("../Session")
+
+[node name="MatchView" type="Node3D" parent="." node_paths=PackedStringArray("session", "director")]
+script = ExtResource("view")
+session = NodePath("../Session")
+director = NodePath("../MatchDirector")
+
+[node name="Zone" type="MeshInstance3D" parent="MatchView"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("zone_mesh")
+
+[node name="Spectator" type="Camera3D" parent="MatchView"]
+fov = 85.0
 
 [node name="NetMetrics" type="Node" parent="." node_paths=PackedStringArray("session")]
 script = ExtResource("metrics")
@@ -33,6 +67,10 @@ session = NodePath("../Session")
 
 [node name="Hud" parent="UI" node_paths=PackedStringArray("session") instance=ExtResource("hud")]
 session = NodePath("../../Session")
+
+[node name="MatchHud" parent="UI" node_paths=PackedStringArray("session", "director") instance=ExtResource("match_hud")]
+session = NodePath("../../Session")
+director = NodePath("../../MatchDirector")
 
 [node name="DebugPanel" parent="UI" node_paths=PackedStringArray("session", "metrics") instance=ExtResource("panel")]
 session = NodePath("../../Session")

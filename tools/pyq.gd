@@ -3,7 +3,7 @@ extends SceneTree
 
 const _HELP: String = """Uso: pyq <tarea> [opciones]
 
-  jugar [--invitados=1] [--ping=100] [--perdida=1] [--bots]
+  jugar [--invitados=1] [--ping=100] [--perdida=1] [--bots] [--2v2]
                  Abre anfitrión, proxy de lag e invitados en esta PC
   balance        Regenera los .tres desde los CSV
   tests          Corre todos los tests
@@ -31,7 +31,8 @@ func _init() -> void:
 		"jugar":
 			for launch: ProjectTasks.Launch in ProjectTasks.local_game(
 					options.get("invitados", "1").to_int(), options.get("ping", "100").to_float(),
-					options.get("perdida", "1").to_float(), options.has("bots")):
+					options.get("perdida", "1").to_float(), options.has("bots"),
+					options.has("2v2")):
 				_pids.append(ProjectTasks.run(launch))
 			print("Partida abierta. Se cierra todo al cerrar la ventana del anfitrión.")
 		"balance":

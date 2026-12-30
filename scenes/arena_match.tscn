@@ -1,0 +1,704 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/net/arena.gd" id="arena"]
+[ext_resource type="PackedScene" path="res://scenes/vaquita.tscn" id="vaquita"]
+
+[sub_resource type="StandardMaterial3D" id="m_floor"]
+albedo_color = Color(0.42, 0.45, 0.48, 1)
+roughness = 0.9
+uv1_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="m_low"]
+albedo_color = Color(0.36, 0.41, 0.46, 1)
+roughness = 0.9
+uv1_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="m_plat"]
+albedo_color = Color(0.55, 0.58, 0.62, 1)
+roughness = 0.9
+uv1_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="m_ramp"]
+albedo_color = Color(0.48, 0.55, 0.5, 1)
+roughness = 0.9
+uv1_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="m_cover"]
+albedo_color = Color(0.62, 0.52, 0.42, 1)
+roughness = 0.9
+uv1_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="m_wall"]
+albedo_color = Color(0.33, 0.36, 0.4, 1)
+roughness = 0.9
+uv1_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="m_west"]
+albedo_color = Color(0.33, 0.5, 0.72, 1)
+roughness = 0.9
+uv1_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="m_east"]
+albedo_color = Color(0.75, 0.42, 0.34, 1)
+roughness = 0.9
+uv1_triplanar = true
+
+[sub_resource type="BoxShape3D" id="s_Floor"]
+size = Vector3(52, 1, 25)
+
+[sub_resource type="BoxMesh" id="b_Floor"]
+material = SubResource("m_floor")
+size = Vector3(52, 1, 25)
+
+[sub_resource type="BoxShape3D" id="s_FloorSouthWest"]
+size = Vector3(6, 1, 11)
+
+[sub_resource type="BoxMesh" id="b_FloorSouthWest"]
+material = SubResource("m_floor")
+size = Vector3(6, 1, 11)
+
+[sub_resource type="BoxShape3D" id="s_FloorSouthEast"]
+size = Vector3(6, 1, 11)
+
+[sub_resource type="BoxMesh" id="b_FloorSouthEast"]
+material = SubResource("m_floor")
+size = Vector3(6, 1, 11)
+
+[sub_resource type="ConvexPolygonShape3D" id="s_LowRampWest"]
+points = PackedVector3Array(-3.0, -1.25, -5.5, 3.0, -1.25, -5.5, -3.0, 1.25, -5.5, -3.0, -1.25, 5.5, 3.0, -1.25, 5.5, -3.0, 1.25, 5.5)
+
+[sub_resource type="PrismMesh" id="b_LowRampWest"]
+material = SubResource("m_ramp")
+left_to_right = 0.0
+size = Vector3(6.0, 2.5, 11.0)
+
+[sub_resource type="ConvexPolygonShape3D" id="s_LowRampEast"]
+points = PackedVector3Array(-3.0, -1.25, -5.5, 3.0, -1.25, -5.5, 3.0, 1.25, -5.5, -3.0, -1.25, 5.5, 3.0, -1.25, 5.5, 3.0, 1.25, 5.5)
+
+[sub_resource type="PrismMesh" id="b_LowRampEast"]
+material = SubResource("m_ramp")
+left_to_right = 1.0
+size = Vector3(6.0, 2.5, 11.0)
+
+[sub_resource type="BoxShape3D" id="s_LowFloor"]
+size = Vector3(40, 1.0, 11)
+
+[sub_resource type="BoxMesh" id="b_LowFloor"]
+material = SubResource("m_low")
+size = Vector3(40, 1.0, 11)
+
+[sub_resource type="BoxShape3D" id="s_WallNorth"]
+size = Vector3(54, 28, 1)
+
+[sub_resource type="BoxMesh" id="b_WallNorth"]
+material = SubResource("m_wall")
+size = Vector3(54, 8, 1)
+
+[sub_resource type="BoxShape3D" id="s_WallSouth"]
+size = Vector3(54, 28, 1)
+
+[sub_resource type="BoxMesh" id="b_WallSouth"]
+material = SubResource("m_wall")
+size = Vector3(54, 8, 1)
+
+[sub_resource type="BoxShape3D" id="s_WallWest"]
+size = Vector3(1, 28, 36)
+
+[sub_resource type="BoxMesh" id="b_WallWest"]
+material = SubResource("m_west")
+size = Vector3(1, 8, 36)
+
+[sub_resource type="BoxShape3D" id="s_WallEast"]
+size = Vector3(1, 28, 36)
+
+[sub_resource type="BoxMesh" id="b_WallEast"]
+material = SubResource("m_east")
+size = Vector3(1, 8, 36)
+
+[sub_resource type="BoxShape3D" id="s_HighPlatform"]
+size = Vector3(24, 4, 7)
+
+[sub_resource type="BoxMesh" id="b_HighPlatform"]
+material = SubResource("m_plat")
+size = Vector3(24, 4, 7)
+
+[sub_resource type="ConvexPolygonShape3D" id="s_HighRampWest"]
+points = PackedVector3Array(-4.0, -2.0, -3.5, 4.0, -2.0, -3.5, 4.0, 2.0, -3.5, -4.0, -2.0, 3.5, 4.0, -2.0, 3.5, 4.0, 2.0, 3.5)
+
+[sub_resource type="PrismMesh" id="b_HighRampWest"]
+material = SubResource("m_ramp")
+left_to_right = 1.0
+size = Vector3(8.0, 4.0, 7.0)
+
+[sub_resource type="ConvexPolygonShape3D" id="s_HighRampEast"]
+points = PackedVector3Array(-4.0, -2.0, -3.5, 4.0, -2.0, -3.5, -4.0, 2.0, -3.5, -4.0, -2.0, 3.5, 4.0, -2.0, 3.5, -4.0, 2.0, 3.5)
+
+[sub_resource type="PrismMesh" id="b_HighRampEast"]
+material = SubResource("m_ramp")
+left_to_right = 0.0
+size = Vector3(8.0, 4.0, 7.0)
+
+[sub_resource type="BoxShape3D" id="s_HighCoverWest"]
+size = Vector3(1.0, 1.4, 2.0)
+
+[sub_resource type="BoxMesh" id="b_HighCoverWest"]
+material = SubResource("m_cover")
+size = Vector3(1.0, 1.4, 2.0)
+
+[sub_resource type="BoxShape3D" id="s_HighCoverEast"]
+size = Vector3(1.0, 1.4, 2.0)
+
+[sub_resource type="BoxMesh" id="b_HighCoverEast"]
+material = SubResource("m_cover")
+size = Vector3(1.0, 1.4, 2.0)
+
+[sub_resource type="BoxShape3D" id="s_Center"]
+size = Vector3(8, 2.5, 8)
+
+[sub_resource type="BoxMesh" id="b_Center"]
+material = SubResource("m_plat")
+size = Vector3(8, 2.5, 8)
+
+[sub_resource type="ConvexPolygonShape3D" id="s_CenterRampWest"]
+points = PackedVector3Array(-3.0, -1.25, -3.0, 3.0, -1.25, -3.0, 3.0, 1.25, -3.0, -3.0, -1.25, 3.0, 3.0, -1.25, 3.0, 3.0, 1.25, 3.0)
+
+[sub_resource type="PrismMesh" id="b_CenterRampWest"]
+material = SubResource("m_ramp")
+left_to_right = 1.0
+size = Vector3(6.0, 2.5, 6.0)
+
+[sub_resource type="ConvexPolygonShape3D" id="s_CenterRampEast"]
+points = PackedVector3Array(-3.0, -1.25, -3.0, 3.0, -1.25, -3.0, -3.0, 1.25, -3.0, -3.0, -1.25, 3.0, 3.0, -1.25, 3.0, -3.0, 1.25, 3.0)
+
+[sub_resource type="PrismMesh" id="b_CenterRampEast"]
+material = SubResource("m_ramp")
+left_to_right = 0.0
+size = Vector3(6.0, 2.5, 6.0)
+
+[sub_resource type="BoxShape3D" id="s_ScreenWest"]
+size = Vector3(1.0, 3.5, 10)
+
+[sub_resource type="BoxMesh" id="b_ScreenWest"]
+material = SubResource("m_wall")
+size = Vector3(1.0, 3.5, 10)
+
+[sub_resource type="BoxShape3D" id="s_ScreenEast"]
+size = Vector3(1.0, 3.5, 10)
+
+[sub_resource type="BoxMesh" id="b_ScreenEast"]
+material = SubResource("m_wall")
+size = Vector3(1.0, 3.5, 10)
+
+[sub_resource type="BoxShape3D" id="s_AlleyCoverWest"]
+size = Vector3(2, 1.4, 2.0)
+
+[sub_resource type="BoxMesh" id="b_AlleyCoverWest"]
+material = SubResource("m_cover")
+size = Vector3(2, 1.4, 2.0)
+
+[sub_resource type="BoxShape3D" id="s_AlleyCoverEast"]
+size = Vector3(2, 1.4, 2.0)
+
+[sub_resource type="BoxMesh" id="b_AlleyCoverEast"]
+material = SubResource("m_cover")
+size = Vector3(2, 1.4, 2.0)
+
+[sub_resource type="BoxShape3D" id="s_SideCoverWest"]
+size = Vector3(2.0, 1.4, 1.5)
+
+[sub_resource type="BoxMesh" id="b_SideCoverWest"]
+material = SubResource("m_cover")
+size = Vector3(2.0, 1.4, 1.5)
+
+[sub_resource type="BoxShape3D" id="s_SideCoverEast"]
+size = Vector3(2.0, 1.4, 1.5)
+
+[sub_resource type="BoxMesh" id="b_SideCoverEast"]
+material = SubResource("m_cover")
+size = Vector3(2.0, 1.4, 1.5)
+
+[sub_resource type="BoxShape3D" id="s_LowCoverWest"]
+size = Vector3(1.5, 1.6, 4.0)
+
+[sub_resource type="BoxMesh" id="b_LowCoverWest"]
+material = SubResource("m_cover")
+size = Vector3(1.5, 1.6, 4.0)
+
+[sub_resource type="BoxShape3D" id="s_LowCoverEast"]
+size = Vector3(1.5, 1.6, 4.0)
+
+[sub_resource type="BoxMesh" id="b_LowCoverEast"]
+material = SubResource("m_cover")
+size = Vector3(1.5, 1.6, 4.0)
+
+[sub_resource type="BoxShape3D" id="anchor_shape"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="StandardMaterial3D" id="anchor_mat"]
+albedo_color = Color(1, 0.55, 0.1, 1)
+emission_enabled = true
+emission = Color(1, 0.45, 0.05, 1)
+emission_energy_multiplier = 0.6
+
+[sub_resource type="BoxMesh" id="anchor_mesh"]
+material = SubResource("anchor_mat")
+size = Vector3(1, 1, 1)
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
+sky_top_color = Color(0.4, 0.55, 0.75, 1)
+sky_horizon_color = Color(0.7, 0.76, 0.82, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.62, 0.68, 0.78, 1)
+ambient_light_energy = 0.5
+reflected_light_source = 1
+
+[node name="ArenaMatch" type="Node3D"]
+script = ExtResource("arena")
+bot_route = PackedVector2Array(-22.5, 7, -22, -12, -12, -14.5, 0, -14.5, 12, -14.5, 22, -12, 22.5, 0, 14, -7.5, 0, -7.5, -14, -7.5, -14, 0, -5, 0, 5, 0, 14, 0, 14, 5.7, 21, 8, 13, 12.5, 0, 12.5, -13, 12.5, -21, 8)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 20, 0)
+shadow_enabled = true
+
+[node name="World" type="Node3D" parent="."]
+
+[node name="Floor" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, -0.5, -5.5)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="World/Floor"]
+shape = SubResource("s_Floor")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0, 0)
+mesh = SubResource("b_Floor")
+
+[node name="FloorSouthWest" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.0, -0.5, 12.5)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="World/FloorSouthWest"]
+shape = SubResource("s_FloorSouthWest")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/FloorSouthWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0, 0)
+mesh = SubResource("b_FloorSouthWest")
+
+[node name="FloorSouthEast" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.0, -0.5, 12.5)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="World/FloorSouthEast"]
+shape = SubResource("s_FloorSouthEast")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/FloorSouthEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0, 0)
+mesh = SubResource("b_FloorSouthEast")
+
+[node name="LowRampWest" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.0, -1.25, 12.5)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="World/LowRampWest"]
+shape = SubResource("s_LowRampWest")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/LowRampWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("b_LowRampWest")
+
+[node name="LowRampEast" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.0, -1.25, 12.5)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="World/LowRampEast"]
+shape = SubResource("s_LowRampEast")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/LowRampEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("b_LowRampEast")
+
+[node name="LowFloor" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, -3.0, 12.5)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="World/LowFloor"]
+shape = SubResource("s_LowFloor")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/LowFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0, 0)
+mesh = SubResource("b_LowFloor")
+
+[node name="WallNorth" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 10.0, -18.5)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="World/WallNorth"]
+shape = SubResource("s_WallNorth")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/WallNorth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -10.0, 0)
+mesh = SubResource("b_WallNorth")
+
+[node name="WallSouth" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 10.0, 18.5)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="World/WallSouth"]
+shape = SubResource("s_WallSouth")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/WallSouth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -10.0, 0)
+mesh = SubResource("b_WallSouth")
+
+[node name="WallWest" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.5, 10.0, 0.0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="World/WallWest"]
+shape = SubResource("s_WallWest")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/WallWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -10.0, 0)
+mesh = SubResource("b_WallWest")
+
+[node name="WallEast" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5, 10.0, 0.0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="World/WallEast"]
+shape = SubResource("s_WallEast")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/WallEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -10.0, 0)
+mesh = SubResource("b_WallEast")
+
+[node name="HighPlatform" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 2.0, -14.5)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="World/HighPlatform"]
+shape = SubResource("s_HighPlatform")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/HighPlatform"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0, 0)
+mesh = SubResource("b_HighPlatform")
+
+[node name="HighRampWest" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.0, 2.0, -14.5)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="World/HighRampWest"]
+shape = SubResource("s_HighRampWest")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/HighRampWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("b_HighRampWest")
+
+[node name="HighRampEast" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.0, 2.0, -14.5)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="World/HighRampEast"]
+shape = SubResource("s_HighRampEast")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/HighRampEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("b_HighRampEast")
+
+[node name="HighCoverWest" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0, 4.7, -14.5)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="World/HighCoverWest"]
+shape = SubResource("s_HighCoverWest")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/HighCoverWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0, 0)
+mesh = SubResource("b_HighCoverWest")
+
+[node name="HighCoverEast" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0, 4.7, -14.5)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="World/HighCoverEast"]
+shape = SubResource("s_HighCoverEast")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/HighCoverEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0, 0)
+mesh = SubResource("b_HighCoverEast")
+
+[node name="Center" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 1.25, 0.0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="World/Center"]
+shape = SubResource("s_Center")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/Center"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0, 0)
+mesh = SubResource("b_Center")
+
+[node name="CenterRampWest" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.0, 1.25, 0.0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="World/CenterRampWest"]
+shape = SubResource("s_CenterRampWest")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/CenterRampWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("b_CenterRampWest")
+
+[node name="CenterRampEast" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.0, 1.25, 0.0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="World/CenterRampEast"]
+shape = SubResource("s_CenterRampEast")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/CenterRampEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("b_CenterRampEast")
+
+[node name="ScreenWest" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.0, 1.75, 0.0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="World/ScreenWest"]
+shape = SubResource("s_ScreenWest")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/ScreenWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0, 0)
+mesh = SubResource("b_ScreenWest")
+
+[node name="ScreenEast" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.0, 1.75, 0.0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="World/ScreenEast"]
+shape = SubResource("s_ScreenEast")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/ScreenEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0, 0)
+mesh = SubResource("b_ScreenEast")
+
+[node name="AlleyCoverWest" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.0, 0.7, -7.5)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="World/AlleyCoverWest"]
+shape = SubResource("s_AlleyCoverWest")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/AlleyCoverWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0, 0)
+mesh = SubResource("b_AlleyCoverWest")
+
+[node name="AlleyCoverEast" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.0, 0.7, -7.5)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="World/AlleyCoverEast"]
+shape = SubResource("s_AlleyCoverEast")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/AlleyCoverEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0, 0)
+mesh = SubResource("b_AlleyCoverEast")
+
+[node name="SideCoverWest" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 0.7, 5.15)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="World/SideCoverWest"]
+shape = SubResource("s_SideCoverWest")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/SideCoverWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0, 0)
+mesh = SubResource("b_SideCoverWest")
+
+[node name="SideCoverEast" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0.7, 5.15)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="World/SideCoverEast"]
+shape = SubResource("s_SideCoverEast")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/SideCoverEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0, 0)
+mesh = SubResource("b_SideCoverEast")
+
+[node name="LowCoverWest" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.25, -1.7, 12.5)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="World/LowCoverWest"]
+shape = SubResource("s_LowCoverWest")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/LowCoverWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0, 0)
+mesh = SubResource("b_LowCoverWest")
+
+[node name="LowCoverEast" type="StaticBody3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, -1.7, 12.5)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="World/LowCoverEast"]
+shape = SubResource("s_LowCoverEast")
+
+[node name="Mesh" type="MeshInstance3D" parent="World/LowCoverEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0, 0)
+mesh = SubResource("b_LowCoverEast")
+
+[node name="Anchors" type="Node3D" parent="."]
+
+[node name="HighWest" type="StaticBody3D" parent="Anchors" groups=["grapple_anchors"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 9, -14)
+collision_layer = 256
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Anchors/HighWest"]
+shape = SubResource("anchor_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Anchors/HighWest"]
+mesh = SubResource("anchor_mesh")
+
+[node name="HighEast" type="StaticBody3D" parent="Anchors" groups=["grapple_anchors"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 9, -14)
+collision_layer = 256
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Anchors/HighEast"]
+shape = SubResource("anchor_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Anchors/HighEast"]
+mesh = SubResource("anchor_mesh")
+
+[node name="MidWest" type="StaticBody3D" parent="Anchors" groups=["grapple_anchors"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 7.5, 0)
+collision_layer = 256
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Anchors/MidWest"]
+shape = SubResource("anchor_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Anchors/MidWest"]
+mesh = SubResource("anchor_mesh")
+
+[node name="MidEast" type="StaticBody3D" parent="Anchors" groups=["grapple_anchors"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 7.5, 0)
+collision_layer = 256
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Anchors/MidEast"]
+shape = SubResource("anchor_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Anchors/MidEast"]
+mesh = SubResource("anchor_mesh")
+
+[node name="LowWest" type="StaticBody3D" parent="Anchors" groups=["grapple_anchors"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 4, 12.5)
+collision_layer = 256
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Anchors/LowWest"]
+shape = SubResource("anchor_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Anchors/LowWest"]
+mesh = SubResource("anchor_mesh")
+
+[node name="LowEast" type="StaticBody3D" parent="Anchors" groups=["grapple_anchors"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 4, 12.5)
+collision_layer = 256
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Anchors/LowEast"]
+shape = SubResource("anchor_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Anchors/LowEast"]
+mesh = SubResource("anchor_mesh")
+
+[node name="CenterTop" type="StaticBody3D" parent="Anchors" groups=["grapple_anchors"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 0)
+collision_layer = 256
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Anchors/CenterTop"]
+shape = SubResource("anchor_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Anchors/CenterTop"]
+mesh = SubResource("anchor_mesh")
+
+[node name="CenterNorth" type="StaticBody3D" parent="Anchors" groups=["grapple_anchors"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, -9)
+collision_layer = 256
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Anchors/CenterNorth"]
+shape = SubResource("anchor_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Anchors/CenterNorth"]
+mesh = SubResource("anchor_mesh")
+
+[node name="CenterSouth" type="StaticBody3D" parent="Anchors" groups=["grapple_anchors"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, 9)
+collision_layer = 256
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Anchors/CenterSouth"]
+shape = SubResource("anchor_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Anchors/CenterSouth"]
+mesh = SubResource("anchor_mesh")
+
+[node name="Spawns" type="Node3D" parent="."]
+
+[node name="West1" type="Marker3D" parent="Spawns"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -22.5, 0.05, -2)
+
+[node name="East1" type="Marker3D" parent="Spawns"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 22.5, 0.05, -2)
+
+[node name="West2" type="Marker3D" parent="Spawns"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -22.5, 0.05, 2)
+
+[node name="East2" type="Marker3D" parent="Spawns"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 22.5, 0.05, 2)
+
+[node name="Vaquita" parent="." instance=ExtResource("vaquita")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+visible = false

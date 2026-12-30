@@ -1,10 +1,14 @@
 class_name Arena
 extends Node3D
-## Mapa gris de la prueba (spec §13).
+## Un mapa gris: puntos de aparición y, si tiene, la Vaquita y el circuito de los bots.
 
 ## Separación entre jugadores del mismo lado cuando hay más de dos (prueba de carga).
 const _SLOT_SPACING: float = 2.0
 
+## Circuito del bot de prueba. Vacío = el de la prueba de red.
+@export var bot_route: PackedVector2Array = []
+
+@onready var vaquita: Vaquita = get_node_or_null("Vaquita")
 @onready var _spawns: Node3D = $Spawns
 
 

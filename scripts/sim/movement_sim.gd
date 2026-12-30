@@ -54,6 +54,12 @@ func tick_timers(delta: float) -> void:
 	dash_recharge_1 = DashCharges.tick(dash_recharge_1, delta)
 
 
+func refund_dash() -> void:
+	match DashCharges.to_refund(dash_recharge_0, dash_recharge_1):
+		0: dash_recharge_0 = 0.0
+		1: dash_recharge_1 = 0.0
+
+
 func dash_charges_available() -> int:
 	return DashCharges.available(dash_recharge_0, dash_recharge_1)
 

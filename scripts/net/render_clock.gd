@@ -53,7 +53,8 @@ func _newest_common_tick() -> int:
 	var result: int = -1
 	var own_id: int = multiplayer.get_unique_id()
 	for target: HitTarget in HitTarget.all(get_tree()):
-		if target.owner_id == own_id or target.history.newest_tick() < 0:
+		if target.owner_id == own_id or target.fixed_pose != null \
+				or target.history.newest_tick() < 0:
 			continue
 		var newest: int = target.history.newest_tick()
 		result = newest if result < 0 else mini(result, newest)

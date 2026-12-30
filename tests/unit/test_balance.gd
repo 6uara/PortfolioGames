@@ -7,7 +7,7 @@ func test_resources_match_csv() -> void:
 	var importer := BalanceImporter.new()
 	var fresh: Dictionary[String, Resource] = importer.build_all()
 	assert_eq(importer.errors, PackedStringArray(), "Los CSV se leen sin errores")
-	assert_eq(fresh.size(), 8)
+	assert_eq(fresh.size(), 9)
 	for path: String in fresh:
 		var saved: Resource = load(path)
 		for property: Dictionary in fresh[path].get_property_list():
@@ -20,7 +20,7 @@ func test_known_values() -> void:
 	assert_eq(Balance.MOVEMENT.dash_charges_max, 2)
 	assert_eq(Balance.GRAPPLE.cooldown, 8.0)
 	assert_almost_eq(Balance.HEAVY_PISTOL.damage * Balance.HEAVY_PISTOL.headshot_multiplier,
-		126.0, 0.001)
+		125.0, 0.001, "Un tiro a la cabeza mata justo")
 	assert_true(Balance.RIFLE.automatic)
 	assert_false(Balance.HEAVY_PISTOL.automatic)
 

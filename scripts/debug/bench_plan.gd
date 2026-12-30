@@ -15,12 +15,13 @@ const TESTS: Dictionary[String, Array] = {
 	"grapple_debuff8": [["--bot=grapple", "--debuff=both", "--debuff-delay=8"], ["--bot=grapple"]],
 	"meter": [["--inject-error-at=5"], []],
 	"free_move": [["--bot=ground"], ["--bot=ground"]],
+	"match": [["--mode=match", "--bot=fight"], ["--bot=fight", "--weapon=heavy_pistol"]],
 	"load8": [["--bot=grapple"], ["--bot=grapple"]],
 }
 
 
 static func players_for(test: String) -> int:
-	if test == "free_move":
+	if test in ["free_move", "match"]:
 		return 4
 	return 8 if test.begins_with("load") else 2
 

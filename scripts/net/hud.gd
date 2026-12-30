@@ -45,7 +45,8 @@ func _process(delta: float) -> void:
 
 func _status_text() -> String:
 	if not _player.is_alive():
-		return "Te eliminaron.  1: rifle   2: pistola"
+		return "Te eliminaron. Próxima arma: %s     1: rifle   2: pistola" % (
+			"rifle" if _player.input.weapon_choice == Balance.WEAPON_RIFLE else "pistola")
 	if _player.status.is_stunned(NetworkTime.tick):
 		return "ATURDIDO"
 	if _player.status.is_slowed(NetworkTime.tick):
@@ -92,7 +93,7 @@ func _on_own_shot(_tick: int, result: ShotResolver.Result, _frame: InputFrame,
 
 
 func _draw_crosshair() -> void:
-	if not is_instance_valid(_player):
+	if not is_instance_valid(_player) or not _player.is_alive():
 		return
 	var can_hook: bool = _player.grapple.cooldown_left <= 0.0 and _looking_at_anchor()
 	var color: Color = Color(1.0, 0.6, 0.15) if can_hook else Color(1, 1, 1, 0.85)

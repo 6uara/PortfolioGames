@@ -22,6 +22,7 @@ var _injected: bool = false
 var _measuring: bool = false
 
 @onready var _session: Session = $Session
+@onready var _director: MatchDirector = $MatchDirector
 @onready var _metrics: NetMetrics = $NetMetrics
 @onready var _screen: StartScreen = $UI/StartScreen
 @onready var _hud: Hud = $UI/Hud
@@ -46,6 +47,7 @@ func _ready() -> void:
 	_session.ended.connect(_on_session_ended)
 	_session.status_changed.connect(_on_status)
 	_session.player_added.connect(_on_player_added)
+	_director.round_decided.connect(_on_round_decided)
 	_screen.start_requested.connect(_start)
 	_invite.pressed.connect(func() -> void: _session.transport.open_invite())
 	_copy.pressed.connect(_copy_lobby_id)
@@ -59,7 +61,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	var player: NetPlayer = _session.local_player() if _session.is_running else null
 	if player == null:
 		return
-	if event.is_action_pressed(&"release_mouse"):
+	if event.is_action_pressed(&"start_match") and multiplayer.is_server():
+		_director.request_start()
+	elif event.is_action_pressed(&"release_mouse"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseButton and event.is_pressed() \
 			and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
@@ -126,7 +130,8 @@ func _on_player_added(player: NetPlayer) -> void:
 		player.input.source = HumanInput.new(player.spawn_transform.basis.get_euler().y)
 	else:
 		player.input.source = BotInput.new(
-			player, _options.bot, _options.random_seed, _options.aim_at == "rival")
+			player, _options.bot, _options.random_seed, _options.aim_at == "rival",
+			_session.arena.bot_route, _director.schedule)
 	if not _options.host and _options.transport == "steam" and _options.rtt_ms > 0.0:
 		_add_steam_lag()
 
@@ -145,6 +150,16 @@ func _add_steam_lag() -> void:
 	_metrics.real_ping_ms = samples[samples.size() / 2]
 	_session.transport.apply_lag(_options.rtt_ms - _metrics.real_ping_ms, _options.loss_percent)
 	print("Ping real: %.0f ms. Objetivo: %.0f ms." % [_metrics.real_ping_ms, _options.rtt_ms])
+
+
+## Registro mínimo para las corridas con bots; el CSV por ronda es del hito J6.
+func _on_round_decided(plan: RoundPlan, winner: int, reason: RoundJudge.Reason) -> void:
+	if DisplayServer.get_name() != "headless":
+		return
+	print("Ronda %d: %s, %s, a los %.1f s (primer daño %.1f s). Puntaje %d a %d" % [
+		plan.number, "se repite" if winner == RoundJudge.REPEAT else "gana el equipo %d" % winner,
+		RoundJudge.Reason.keys()[reason].to_lower(), _director.decided_at_s, _director.first_hit_s,
+		_director.score[0], _director.score[1]])
 
 
 func _on_status(text: String) -> void:

@@ -10,6 +10,8 @@ var head_height: float = 0.0
 ## Cambia al morir o reaparecer: entre dos vidas distintas no se interpola.
 var life: int = 0
 var alive: bool = true
+## Solo para el árbitro: no se interpola.
+var health: float = 0.0
 var grappling: bool = false
 var anchor: Vector3 = Vector3.ZERO
 var shot_count: int = 0

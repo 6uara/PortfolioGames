@@ -27,8 +27,14 @@ func test_launch_options() -> void:
 	assert_eq(empty.debuff_delay_ticks(), Balance.NETWORK.debuff_delay_ticks)
 
 
+func test_match_mode_defaults_to_four() -> void:
+	assert_eq(LaunchOptions.parse(["--host", "--mode=match"]).max_players, 4)
+	assert_eq(LaunchOptions.parse(["--host", "--mode=match", "--max-players=2"]).max_players, 2)
+	assert_eq(LaunchOptions.parse(["--host"]).mode, LaunchOptions.MODE_NET)
+
+
 func test_launch_options_reject_typos() -> void:
-	for bad: String in ["--rrt=100", "--transport=lan", "--weapon=bow", "--bot=x", "--debuff=x"]:
+	for bad: String in ["--rrt=100", "--transport=lan", "--weapon=bow", "--bot=x", "--debuff=x", "--mode=x"]:
 		assert_eq(LaunchOptions.parse([bad]).errors.size(), 1, bad)
 
 

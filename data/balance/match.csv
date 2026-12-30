@@ -1,0 +1,25 @@
+param,value,unit,note
+rounds_to_win,5,rondas,Concepto 3.1
+prep_time,8,s,Concepto 5.4: se elige arma
+round_end_time,4,s,SUPUESTO: pausa para ver quien gano
+match_end_time,10,s,SUPUESTO: despues arranca otra partida
+closing_enabled,1,0/1,P4 cierre. En 0 valen las fases del concepto original
+reveal_time,45,s,P4: todos a la vista
+closing_time,60,s,P4: empieza el cierre
+closing_end_time,80,s,P4: el radio llega al minimo
+closing_start_radius,20,m,P4
+closing_end_radius,6,m,P4
+closing_damage,8,hp/s,P4: fuera del radio
+attrition_time,90,s,P4: desgaste para todos
+original_reveal_time,60,s,Concepto 3.2; solo con closing_enabled en 0
+original_attrition_time,75,s,Concepto 3.2; solo con closing_enabled en 0
+attrition_damage,5,hp/s,Concepto 3.2
+attrition_pause,3,s,Concepto 3.2: pegarle a un rival frena tu desgaste (no el cierre)
+kill_refund_enabled,1,0/1,P5: matar devuelve 1 dash y el gancho
+vaquita_enabled,0,0/1,P4 premio. Arranca apagado: se prueba con y sin
+vaquita_announce_time,15,s,P4
+vaquita_time,20,s,P4
+vaquita_health,100,hp,P4
+vaquita_heal,100,hp,P4: se reparte entre los vivos
+vaquita_heal_cap,50,hp,P4: tope por jugador
+event_lead_ticks,30,ticks,SUPUESTO: con cuanta anticipacion se anuncia una ronda; cubre hasta 500 ms
