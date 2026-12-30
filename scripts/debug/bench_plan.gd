@@ -26,6 +26,12 @@ static func players_for(test: String) -> int:
 	return 8 if test.begins_with("load") else 2
 
 
+## En las pruebas de puntería y del medidor los bots casi no se mueven a propósito: ahí
+## no se puede hablar de jugadores trabados.
+static func expects_movement(test: String) -> bool:
+	return not test.begins_with("aim") and test != "meter"
+
+
 ## Un lanzamiento por proceso: [nombre, argumentos].
 static func commands(test: String, run: int, settings: Dictionary[String, String], base_port: int,
 		out_dir: String) -> Array[Array]:

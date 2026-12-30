@@ -116,7 +116,8 @@ func _close(job: Job, expired: bool) -> void:
 			OS.kill(pid)
 	_active.erase(job)
 	var run: RunSummary.Run = RunSummary.read_run(job.out_dir)
-	_broken = _broken or expired or not run.stuck.is_empty() \
+	_broken = _broken or expired \
+		or (BenchPlan.expects_movement(job.test) and not run.stuck.is_empty()) \
 		or run.views < BenchPlan.players_for(job.test)
 	print("%s #%d: %s" % [job.test, job.run, "SE CORTÓ POR TIEMPO" if expired else
 		"correcciones/min %.1f (debuff %.1f, error máx %.2f m) | impactos %d/%d | anfitrión p95 %.2f ms, %.1f re-sim | ping %.0f ms | anfitrión %.0f kB/s" % [
