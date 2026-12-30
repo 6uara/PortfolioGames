@@ -16,6 +16,9 @@ La regla: **el cliente manda intenciones y el servidor manda resultados.** El cl
 | Si un disparo pegó, y dónde | Servidor | Muestra la trazadora; el marcador de impacto **espera** |
 | Vida, muerte y reaparición | Servidor | Espera |
 | Lentitud y aturdimiento | Servidor, que los anuncia unos ticks antes | Los aplica en el mismo tick que el servidor |
+| Cuándo empieza y termina la ronda, quién gana, puntaje | Servidor, que lo anuncia medio segundo antes | Muestra lo anunciado |
+| Daño del cierre y del desgaste | Servidor | Lo predice: sale de su posición y del reloj |
+| Movilidad por matar, vida de la Vaquita | Servidor | Espera |
 | Posición de los rivales | Servidor | Los muestra unos 50 ms atrás, interpolados. No los predice |
 | Quién juega, dónde aparece, con qué arma arranca | Servidor | Pide el arma |
 | Cámara, HUD, trazadoras, sonido | **Cliente** | No afectan la partida |
@@ -33,7 +36,8 @@ La regla: **el cliente manda intenciones y el servidor manda resultados.** El cl
 | Movimiento | Se recorta a largo 1: no se puede correr más rápido |
 | Mirada | Se acepta. Un aimbot no se detecta acá |
 | Momento que veía del rival | Se rebobina hasta `max_rewind_ms` (250 ms), no más |
-| Arma | Solo las que existen |
+| Arma | Solo las que existen, y en ronda solo se cambia en la preparación |
+| Dónde están los rivales | Llega siempre, no solo con todos a la vista: un cliente modificado podría mostrarlos |
 | Números no válidos | Se descartan |
 
 El anfitrión tiene ventaja: juega sin ping y su PC es la que decide. Entre amigos se acepta; para un juego competitivo hace falta un servidor dedicado, y eso queda fuera de esta prueba.

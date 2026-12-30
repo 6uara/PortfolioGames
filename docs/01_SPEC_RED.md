@@ -98,6 +98,7 @@ NetPlayer (CharacterBody3D)         autoridad: anfitrión (peer 1)   capa 2, má
 | | `cooldown_left`, `flight_time` | float | `flight_time` usa reloj real |
 | WeaponSim | `weapon_id`, `fire_cooldown_left`, `reload_left`, `ammo` | int, float, float, int | Igual |
 | StatusSim | `slow_start_tick`, `slow_end_tick`, `stun_start_tick`, `stun_end_tick` | int | No existe |
+| NetPlayer, solo 2v2 | `round_id`, `attrition_pause_end` | int | No existe |
 
 **Por qué importa `head_height`:** el disparo y el gancho salen de la cabeza. Si la altura no se simula, un disparo durante el slide sale de lugares distintos en cada lado.
 

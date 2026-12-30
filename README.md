@@ -1,6 +1,8 @@
-# Pan y Queso: prueba de red
+# Pan y Queso: prueba de red y base del 2v2
 
 Prueba técnica de un shooter con movimiento de alta velocidad. Responde una sola pregunta: **¿el movimiento, con gancho, rifle y pistola pesada, se siente bien online sobre Steam con 100 ms de ida y vuelta?**
+
+Esta rama suma la partida 2v2 por rondas, sin habilidades ni draft: [`docs/05_BASE_2V2.md`](docs/05_BASE_2V2.md).
 
 El resultado medido hasta ahora está en [`docs/INFORME.md`](docs/INFORME.md).
 
@@ -19,6 +21,8 @@ El resultado medido hasta ahora está en [`docs/INFORME.md`](docs/INFORME.md).
 2. En el panel **Pan y Queso** (abajo a la derecha), tocá **Abrir partida**. Se abren un anfitrión y un invitado, con ping y pérdida simulados.
 3. En cada ventana, **hacé clic para tomar el mouse**. Hasta entonces el jugador no se mueve. Esc lo suelta.
 
+Se elige **Partida 2v2** o **Prueba de red** en la pantalla de inicio. El invitado juega lo que haya elegido el anfitrión.
+
 Con **Los invitados se mueven solos** podés probar sin otra persona.
 
 ## Controles
@@ -31,7 +35,8 @@ Con **Los invitados se mueven solos** podés probar sin otra persona.
 | Dash | Shift |
 | Gancho: mantener; soltar da impulso | E, mirando un ancla naranja |
 | Disparar, recargar | Clic izquierdo, R |
-| Elegir arma para la próxima vida | 1 rifle, 2 pistola |
+| Elegir arma: en la preparación, o para la próxima vida | 1 rifle, 2 pistola |
+| Solo el anfitrión: empezar la partida sin esperar a que se llene | Enter |
 | Soltar el mouse | Esc |
 | Panel de red | F1 |
 | Solo el anfitrión: lentitud, aturdimiento, empujón | F2, F3, F4 |
@@ -43,6 +48,7 @@ En Windows es `pyq`; en Linux y macOS, `./pyq`. Si Godot no está en el PATH, po
 | Comando | Para qué |
 |---|---|
 | `pyq jugar --invitados=1 --ping=100 --bots` | Partida local con lag simulado |
+| `pyq jugar --2v2 --invitados=3 --bots` | Partida 2v2 contra bots que pelean |
 | `pyq balance` | Regenerar los `.tres` después de editar un CSV |
 | `pyq tests` | Todos los tests |
 | `pyq movilidad` | Comprobar que ningún jugador quede trabado |
@@ -86,6 +92,7 @@ Después juntá las dos carpetas en `runs/steam` y corré `pyq resumen runs/stea
 |---|---|
 | `data/balance/` | Todos los números, en CSV |
 | `scripts/sim/` | Simulación: movimiento, gancho, armas, estados. No sabe de red |
+| `scripts/match/` | Partida 2v2: rondas, fases, árbitro, Vaquita e interfaz |
 | `scripts/net/` | Sesión, jugador, compensación de lag, HUD |
 | `scripts/net/transport/` | Lo único que conoce Steam o ENet |
 | `scripts/debug/` | Bots, métricas y resumen |
@@ -97,4 +104,5 @@ Después juntá las dos carpetas en `runs/steam` y corré `pyq resumen runs/stea
 - [`docs/01_SPEC_RED.md`](docs/01_SPEC_RED.md): fuente de verdad técnica.
 - [`docs/02_PLAN_HITOS.md`](docs/02_PLAN_HITOS.md): hitos y criterio.
 - [`docs/04_SERVIDOR_Y_CLIENTE.md`](docs/04_SERVIDOR_Y_CLIENTE.md): qué decide el servidor y qué el cliente.
+- [`docs/05_BASE_2V2.md`](docs/05_BASE_2V2.md): partida 2v2.
 - [`docs/INFORME.md`](docs/INFORME.md): resultados y límites.

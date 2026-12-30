@@ -4,6 +4,8 @@
 
 Prueba técnica de un shooter 4v4 con movimiento de alta velocidad. Responde **una sola pregunta: ¿el movimiento de Mayhem, con gancho, un rifle y una pistola pesada se sienten bien online sobre Steam, con 100 ms de ida y vuelta?** Si la respuesta es no, el juego se replantea. Todo lo que no ayude a responderla queda afuera.
 
+**Esta rama (`base-2v2`)** suma la base de la partida 2v2: hitos J0 a J2 de la Puerta B. Guara lo pidió el 30/12/2026, antes de probar por Steam y sabiendo que ese resultado puede obligar a rehacer partes. `main` sigue siendo la prueba de red; no se mezcla sin que Guara lo pida.
+
 ## Documentos
 
 | Archivo | Para qué |
@@ -11,6 +13,7 @@ Prueba técnica de un shooter 4v4 con movimiento de alta velocidad. Responde **u
 | `docs/01_SPEC_RED.md` | Fuente de verdad técnica |
 | `docs/02_PLAN_HITOS.md` | Hitos N0 a N6, tareas y criterio final |
 | `docs/03_PROMPTS.md` | Un prompt por hito |
+| `docs/05_BASE_2V2.md` | Partida 2v2: reglas, interruptores, supuestos y pruebas |
 | `docs/04_SERVIDOR_Y_CLIENTE.md` | Qué decide el servidor y qué el cliente |
 | `data/balance/*.csv` | Todos los números |
 | `docs/referencia/` | Contexto de diseño. Si contradice a la spec, manda la spec |
@@ -35,7 +38,8 @@ Prueba técnica de un shooter 4v4 con movimiento de alta velocidad. Responde **u
 6. Nada de arrays, diccionarios ni Resources compartidos como estado: solo tipos por valor.
 7. Solo `scripts/net/transport/` conoce Steam o ENet. El resto usa la API de multiplayer de Godot.
 8. Al tocar la conexión, la aparición o la entrada, correr `./pyq movilidad`: ningún jugador puede quedar trabado ni manejado por otra PC.
-9. `move_and_slide()` siempre va entre multiplicar y dividir por `NetworkTime.physics_factor`.
+9. Las rondas también son entrada por tick: `RoundSchedule` se consulta con el tick que se simula, nunca con el actual. El árbitro solo mira ticks que ya no pueden cambiar.
+10. `move_and_slide()` siempre va entre multiplicar y dividir por `NetworkTime.physics_factor`.
 
 ## Reglas de código
 
@@ -56,7 +60,7 @@ Prueba técnica de un shooter 4v4 con movimiento de alta velocidad. Responde **u
 
 ## Forma de trabajo
 
-- Un commit por tarea: `N<hito>.<n>: <descripción>`.
+- Un commit por tarea: `N<hito>.<n>: <descripción>`, o `J<hito>: <descripción>` para el 2v2.
 - No avances de hito sin que el usuario confirme que lo probó.
 - Informá los números medidos aunque sean malos. **Nunca cambies un umbral para que pase.**
 - Si algo es ambiguo o imposible, preguntá. Si suponés, marcalo con `# SUPUESTO:`.
@@ -65,4 +69,4 @@ Prueba técnica de un shooter 4v4 con movimiento de alta velocidad. Responde **u
 
 ## Fuera de alcance
 
-Draft, habilidades, rondas, desgaste, 4v4 real, otras armas, retroceso, animaciones, menús completos, buscador de partidas, servidores dedicados, arte y sonido final.
+Draft, habilidades y sus estados (J3 y J4), registro por ronda (J6), 4v4 real, otras armas, retroceso, animaciones, menús completos, buscador de partidas, servidores dedicados, arte y sonido final.
